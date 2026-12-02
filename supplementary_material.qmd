@@ -9,10 +9,17 @@ format:
     toc-depth: 3
     theme: cosmo
     embed-resources: true
+    include-after-body: fix_nbsp.html
   docx:
     toc: true
   pdf:
     toc: true
+crossref:
+  tbl-title: "Table S"
+  fig-title: "Figure S"
+  tbl-prefix: "Table S"
+  fig-prefix: "Figure S"
+  title-delim: "."
 execute:
   echo: false
   warning: false
@@ -27,20 +34,70 @@ execute:
 dir_qmd <- "~/Desktop/qmd_files"
 ```
 
-# Part A. Extended Methods
+# Part A. Extended Methods {#sec-part-a}
 
 
-## 2.1 Study area
+## 2.1 Study area {#sec-21}
 
-The Mexico City Metropolitan Area (ZMCM) comprises 63 municipalities across Mexico City, the State of Mexico and Hidalgo, covering 608,852 hectares (ha), with approximately 21 million inhabitants. The climate is temperate with summer rainfall, a mean annual precipitation of 720 mm and temperatures ranging from −2 to 28 °C. Urban land use represents 33% of the surface of the ZMCM, based on Meta's Data for Good high-resolution global urban areas database (<https://dataforgood.facebook.com/dfg/tools/globalurbanareas>). The study area corresponds to the urban area of the ZMCM (Figure S1).
+The Mexico City Metropolitan Area (ZMCM) comprises 63 municipalities across Mexico City, the State of Mexico and Hidalgo, covering 608,852 hectares (ha), with approximately 21 million inhabitants. The climate is temperate with summer rainfall, a mean annual precipitation of 720 mm and temperatures ranging from −2 to 28 °C. Urban land use represents 33% of the surface of the ZMCM, based on Meta's Data for Good high-resolution global urban areas database (<https://dataforgood.facebook.com/dfg/tools/globalurbanareas>). The study area corresponds to the urban area of the ZMCM (@fig-s1).
 
-![**Figure S1. Study area.** The Mexico City Metropolitan Area (ZMCM) corresponds to the geographic area made up of 63 municipalities and is shown as the polygon filled in light grey with white outlines. The study area corresponds to the urban area of the ZMCM and is shown as the polygon filled in dark grey. The polygons outlined in red and green correspond to the municipality of Tultitlán in the State of Mexico and to Mexico City, respectively.](fig_1_study_area.jpg)
+::: {#fig-s1}
+```{r}
+#| label: sfig-area-estudio
+#| eval: !expr knitr::is_html_output()
+#| echo: false
+#| warning: false
+#| message: false
+local({
+  load("~/Library/CloudStorage/Dropbox/projects/zenodo/dengue_cdmx_ml/8.RData/study_area/municipalities_mzmv.RData")
+  aoi  <- dengueriskcdmx::aoi                       # study area (urban area)
+  agem <- rgeomex::AGEM_inegi19_mx
+  cdmx <- rgeomex::extract_locality(cve_edo = "09", locality = "") |>
+    sf::st_union() |> sf::st_as_sf()
+  mun <- agem |>
+    dplyr::filter(CVEGEO %in% c(mun$cvegeo)) |>
+    sf::st_union() |> sf::st_as_sf()
+  mun_mzmz  <- rgeomex::AGEM_inegi19_mx[mun, ]
+  tultitlan <- dplyr::filter(mun_mzmz, CVEGEO == "15109")
 
-## 2.2 Predictors
+  mapgl::maplibre(bounds = mun_mzmz) |>
+    mapgl::add_source("zmcm", mun_mzmz) |>
+    mapgl::add_layer("zmcm_fill", type = "fill", source = "zmcm",
+                     paint = list("fill-color" = "#cccccc", "fill-opacity" = 0.8)) |>
+    mapgl::add_layer("zmcm_line", type = "line", source = "zmcm",
+                     paint = list("line-color" = "white", "line-width" = 1)) |>
+    mapgl::add_source("urban", aoi) |>
+    mapgl::add_layer("urban_fill", type = "fill", source = "urban",
+                     paint = list("fill-color" = "#666666", "fill-opacity" = 0.9)) |>
+    mapgl::add_layer("urban_line", type = "line", source = "urban",
+                     paint = list("line-color" = "white", "line-width" = 0.5)) |>
+    mapgl::add_source("cdmx", cdmx) |>
+    mapgl::add_layer("cdmx_line", type = "line", source = "cdmx",
+                     paint = list("line-color" = "#0F9D58", "line-width" = 1)) |>
+    mapgl::add_source("tult", tultitlan) |>
+    mapgl::add_layer("tult_line", type = "line", source = "tult",
+                     paint = list("line-color" = "#E01A59", "line-opacity" = 0.8,
+                                  "line-width" = 1)) |>
+    mapgl::add_layers_control(
+      position = "top-right",
+      layers = c("zmcm_fill", "zmcm_line", "urban_fill", "urban_line",
+                 "cdmx_line", "tult_line"),
+      collapsible = TRUE) |>
+    mapgl::add_navigation_control() |>
+    mapgl::add_fullscreen_control(position = "top-left") |>
+    mapgl::add_globe_control() |>
+    mapgl::add_scale_control()
+})
+```
 
-All layers were harmonised to a common grid of about 500 m (EPSG:4326). Layers at finer resolution were aggregated with the mean (Google Earth Engine, `reduceResolution`). Layers at coarser resolution were resampled with bilinear interpolation (`terra::resample`). Nine predictors were used (Table S1):
+**Study area.** The Mexico City Metropolitan Area (ZMCM) corresponds to the geographic area made up of 63 municipalities and is shown as the polygon filled in light grey with white outlines. The study area corresponds to the urban area of the ZMCM and is shown as the polygon filled in dark grey. The polygons outlined in green and red correspond to Mexico City and to the municipality of Tultitlán in the State of Mexico, respectively. Interactive map (HTML version; the basemap requires an internet connection): the layer control (top right) switches each layer on and off.
+:::
 
-: **Table S1.** Predictors used in the models (all harmonised to a ~500 m grid): description, source, native resolution and period.
+## 2.2 Predictors {#sec-22}
+
+All layers were harmonised to a common grid of about 500 m (EPSG:4326). Layers at finer resolution were aggregated with the mean (Google Earth Engine, `reduceResolution`). Layers at coarser resolution were resampled with bilinear interpolation (`terra::resample`). Nine predictors were used (@tbl-s1):
+
+: Predictors used in the models (all harmonised to a ~500 m grid): description, source, native resolution and period. {#tbl-s1}
 
 | Variable | Description | Source | Native resolution | Period |
 |---|---|---|---|---|
@@ -58,11 +115,11 @@ Remote-sensing layers were obtained and pre-processed with the Google Earth Engi
 
 The locality-level indices (`ia`, `im`, `ice`) were interpolated to a continuous surface with SPDE–INLA, using the same procedure as for the CONEVAL social lag index. The human footprint was assumed continuous across years in the layers used. For the 2025 validation data, the layers were `prcp` of 2020 (latest available), `hfp` of 2022 (latest available) and LandScan Global 2026 (the edition used as the 2025 population estimate); `built`, `tree` and `ndvi` were composited for 2025. The Dynamic World habitat class (`dhi`) was evaluated and discarded.
 
-### 2.2.1 Sociodemographic indices
+### 2.2.1 Sociodemographic indices {#sec-221}
 
-Four sociodemographic indices for 2020 were available (Table S2): accessibility to urban centers (`ia`), marginalization (`im`) and environmental quality (`ice`), from CONAPO, and social lag (`irs`), from CONEVAL. The first three were used as predictors in both models (the *Ae. aegypti* model and the imported-cases model). The social lag index was **not** used as a predictor in any model. The four indices were used afterwards, once the models were fitted, only to describe the association between the final probabilities and the sociodemographic context: Spearman's correlations and medians by risk level (Part D). The main text reports accessibility and marginalization; the four indices are given in Part D.
+Four sociodemographic indices for 2020 were available (@tbl-s2): accessibility to urban centers (`ia`), marginalization (`im`) and environmental quality (`ice`), from CONAPO, and social lag (`irs`), from CONEVAL. The first three were used as predictors in both models (the *Ae. aegypti* model and the imported-cases model). The social lag index was **not** used as a predictor in any model. The four indices were used afterwards, once the models were fitted, only to describe the association between the final probabilities and the sociodemographic context: Spearman's correlations and medians by risk level ([Part D](#sec-part-d)). The main text reports accessibility and marginalization; the four indices are given in [Part D](#sec-part-d).
 
-: **Table S2.** Sociodemographic indices: variable, source and use in the analysis (all 2020).
+: Sociodemographic indices: variable, source and use in the analysis (all 2020). {#tbl-s2}
 
 | Variable | Index | Institution | Year | Source | Use |
 |:--|:--|:--|:-:|:--|:--|
@@ -73,20 +130,20 @@ Four sociodemographic indices for 2020 were available (Table S2): accessibility 
 
 *Note.* The four indices were interpolated to a continuous 100 m surface with SPDE–INLA and then aggregated, by the mean, to the ~500 m grid of the analysis. Interpretation: for `ia`, a higher value means greater accessibility; for `im`, greater marginalization; for `irs`, greater social lag (CONEVAL); for `ice`, a **lower** value means better environmental quality (inverted index).
 
-## 2.3 Entomological data
+## 2.3 Entomological data {#sec-23}
 
-### 2.3.1 Presences
+### 2.3.1 Presences {#sec-231}
 
-*Aedes aegypti* occurrence data come exclusively from the ovitrap entomological surveillance network of the Integral Vector Monitoring System of the Mexico City health services. An ovitrap record was classified as a presence when eggs collected in the trap hatched and the emerged larvae were identified as *Ae. aegypti* at the fourth instar (L4), which allows reliable morphological identification of the species. Traps with no hatching, or with larvae not identified as *Ae. aegypti* L4, were not considered presences. A grid cell was assigned a presence when it contained at least one such record. No ovitrap data were collected in 2020 because of the COVID-19 epidemic. Records from 2017–2019 and 2021–2024 were used for training. Records from 2025 were used for external validation and never entered model fitting, hyperparameter tuning, or threshold selection. Presences were thinned to one record per 500 m cell (`thin_by_cell`): the 108 raw records of 2017–2024 were reduced to 71 and the 24 raw records of 2025 to 14.
+*Aedes aegypti* occurrence data come exclusively from the ovitrap entomological surveillance network of the [Integral Vector Monitoring System (SIMV)](https://geosis.mx/Aplicaciones/SIMV/Login/Login) of the Mexico City health services. An ovitrap record was classified as a presence when eggs collected in the trap hatched and the emerged larvae were identified as *Ae. aegypti* at the fourth instar (L4), which allows reliable morphological identification of the species. Traps with no hatching, or with larvae not identified as *Ae. aegypti* L4, were not considered presences. A grid cell was assigned a presence when it contained at least one such record. No ovitrap data were collected in 2020 because of the COVID-19 epidemic. Records from 2017–2019 and 2021–2024 were used for training. Records from 2025 were used for external validation and never entered model fitting, hyperparameter tuning, or threshold selection. Presences were thinned to one record per 500 m cell (`thin_by_cell`): the 108 raw records of 2017–2024 were reduced to 71 and the 24 raw records of 2025 to 14.
 
 ```{r}
-#| label: sfig-esquema
+#| label: fig-s2
 #| out-width: "100%"
-#| fig-cap: "**Figure S2.** Overview of the experiments: data, data design, model fitting, evaluation, analysis of the effect of the analytical decisions and selection of the primary analysis and models."
+#| fig-cap: "Overview of the experiments: data, data design, model fitting, evaluation, analysis of the effect of the analytical decisions and selection of the primary analysis and models."
 knitr::include_graphics("esquema_experimentos_en.png")
 ```
 
-### 2.3.2 Pseudo-absences and environmental filter
+### 2.3.2 Pseudo-absences and environmental filter {#sec-232}
 
 Pseudo-absences were sampled at random within the study area, excluding a buffer around presences (`tidysdm::sample_pseudoabs`, `dist_min`). Four buffer distances were evaluated as a sensitivity analysis (0.5, 1, 1.5 and 2 km). Two scenarios were compared:
 
@@ -95,19 +152,23 @@ Pseudo-absences were sampled at random within the study area, excluding a buffer
 
 Temperature and elevation were used only to define the environmental filter and were excluded as predictors to avoid circularity: when included, the filter makes the classes separable by construction and inflates performance.
 
-## 2.4 Epidemiological data
+## 2.4 Epidemiological data {#sec-24}
 
-### 2.4.1 Presences
+### 2.4.1 Presences {#sec-241}
 
-Dengue cases were obtained from the Vector-Borne Diseases module of the National Epidemiological Surveillance System (SINAVE). Autochthonous dengue transmission has not been demonstrated in Mexico City: the cases are residents who acquired the infection while travelling to endemic areas of Mexico and were diagnosed as laboratory-confirmed on their return, i.e., they are treated as confirmed imported cases. We identified 768 laboratory-confirmed imported cases in 2023–2024 (246 in 2023 and 522 in 2024) and 63 in 2025, all geocoded; 739 (236 in 2023 and 503 in 2024, used to fit the models) and 60 (2025, used for external validation) fell inside the study area. The spatial unit of the model is the residential address (point): the addresses were geocoded with the Google Geocoding API (<https://developers.google.com/maps/documentation/geocoding/get-api-key>) and, for each case, only the year and the resulting geographic coordinates were used, with no names or other personal identifiers. The case data are not distributed. Within the study area, cases were thinned to one per ~500 m cell with `tidysdm::thin_by_cell`: the 739 cases of 2023–2024 were reduced to 636 presences (632 in the final dataset) and the 60 cases of 2025 to 56 presences (54 in the final dataset).
+Dengue cases were obtained from the Vector-Borne Diseases module of the [National Epidemiological Surveillance System (SINAVE)](https://www.sinave.gob.mx). Autochthonous dengue transmission has not been demonstrated in Mexico City: the cases are residents who acquired the infection while travelling to endemic areas of Mexico and were diagnosed as laboratory-confirmed on their return, i.e., they are treated as confirmed imported cases. We identified 768 laboratory-confirmed imported cases in 2023–2024 (246 in 2023 and 522 in 2024) and 63 in 2025, all geocoded; 739 (236 in 2023 and 503 in 2024, used to fit the models) and 60 (2025, used for external validation) fell inside the study area. The spatial unit of the model is the residential address (point): the addresses were geocoded with the Google Geocoding API (<https://developers.google.com/maps/documentation/geocoding/get-api-key>) and, for each case, only the year and the resulting geographic coordinates were used, with no names or other personal identifiers. The case data are not distributed. Within the study area, cases were thinned to one per ~500 m cell with `tidysdm::thin_by_cell`: the 739 cases of 2023–2024 were reduced to 636 presences (632 in the final dataset) and the 60 cases of 2025 to 56 presences (54 in the final dataset).
 
-### 2.4.2 Pseudo-absences and environmental filter
+### 2.4.2 Pseudo-absences and environmental filter {#sec-242}
 
 Pseudo-absences were drawn at random from the study area excluding a buffer around presences, and four buffers were evaluated (0.5, 1, 1.5 and 2 km). The 2023–2024 dataset comprised 632 presences and, without the environmental filter, 7,108, 4,695, 3,030 and 2,030 pseudo-absences (0.5, 1, 1.5 and 2 km; the 20 pseudo-absences per presence requested could not be reached because the buffers leave limited area) and, with the filter (minimum temperature < 10 °C and elevation > 2500 m), 454, 335, 233 and 176. The 2025 validation set comprised 54 presences and 974–993 pseudo-absences without the filter or 54–68 with it. As in the *Ae. aegypti* model, the primary scenario is without the filter and with the 2 km buffer.
 
-## 2.5 Data partition and preprocessing
+## Modelling {#sec-modelling}
 
-Models were fitted with `tidymodels`/`tidysdm`. The 2017–2024 dataset was split into training (80%) and test (20%) sets, stratified by class. Preprocessing recipes included k-nearest-neighbour imputation of predictors, centring and scaling of all numeric predictors, removal of near-zero-variance predictors, and removal of highly correlated predictors (|r| > 0.80). Class imbalance was handled in three ways: no balancing; upsampling of presences within the resamples (`themis::step_upsample`, over_ratio = 0.90, applied only to the analysis sets); and importance weights (weight 1 for pseudo-absences and n_absences/n_presences for presences, so that both classes contribute equally). Resampling used stratified V-fold cross-validation (`rsample::vfold_cv`) or spatial block cross-validation (`spatialsample::spatial_block_cv`), both with five folds and four repeats, on the training set. Results are reported for each combination. Figure S3 and Figure S4 show, for one example scenario, how the training set was divided into analysis and assessment sets in each of the 5 folds × 4 repeats.
+The modelling workflow is described in four sections: data partition and preprocessing ([Section 2.5](#sec-25)), algorithms and hyperparameter tuning ([Section 2.6](#sec-26)), performance evaluation and selection of the primary analysis and models ([Section 2.7](#sec-27)), and the imported-cases model ([Section 2.8](#sec-28)). Section 2.9 describes how the two models are combined into the integrated risk map.
+
+### 2.5 Data partition and preprocessing {#sec-25}
+
+Models were fitted with `tidymodels`/`tidysdm`. The 2017–2024 dataset was split into training (80%) and test (20%) sets, stratified by class. Preprocessing recipes included k-nearest-neighbour imputation of predictors, centring and scaling of all numeric predictors, removal of near-zero-variance predictors, and removal of highly correlated predictors (|r| > 0.80). Class imbalance was handled in three ways: no balancing; upsampling of presences within the resamples (`themis::step_upsample`, over_ratio = 0.90, applied only to the analysis sets); and importance weights (weight 1 for pseudo-absences and n_absences/n_presences for presences, so that both classes contribute equally). Resampling used stratified V-fold cross-validation (`rsample::vfold_cv`) or spatial block cross-validation (`spatialsample::spatial_block_cv`), both with five folds and four repeats, on the training set. Results are reported for each combination. @fig-s3 and @fig-s4 show, for one example scenario, how the training set was divided into analysis and assessment sets in each of the 5 folds × 4 repeats.
 
 Collinearity was checked in the training data of the scenario without circular predictors (nine predictors, as in the primary analysis). The highest absolute pairwise correlation was |r| = 0.70 (`prcp` and `ia`), followed by 0.60 (`tree` and `ndvi`) and 0.52 (`built` and `tree`); all other pairs were below 0.45. Because every correlation was below the lowest threshold we considered (0.75), the recipe retained all nine predictors at thresholds of 0.75, 0.80, 0.85, 0.90 and 0.95, so the fitted models do not depend on the threshold in this range and refitting was not necessary.
 
@@ -148,29 +209,29 @@ g_folds <- function(cv, train) {
 ```
 
 ```{r}
-#| label: sfig-folds-estrat
+#| label: fig-s3
 #| fig-width: 10
 #| fig-height: 7.5
-#| fig-cap: "**Figure S3.** Training set (80%) and its five folds × four repeats under stratified cross-validation. Orange: assessment observations of each resample; grey: analysis observations. Large points are presences. Example: no environmental filter, 1 km buffer."
+#| fig-cap: "Training set (80%) and its five folds × four repeats under stratified cross-validation. Orange: assessment observations of each resample; grey: analysis observations. Large points are presences. Example: no environmental filter, 1 km buffer."
 g_folds(cv_est, train)
 ```
 
 ```{r}
-#| label: sfig-folds-espacial
+#| label: fig-s4
 #| fig-width: 10
 #| fig-height: 7.5
-#| fig-cap: "**Figure S4.** As in the previous figure, for spatial block cross-validation (`spatial_block_cv`, random blocks): each fold assesses entire geographic blocks."
+#| fig-cap: "As in the previous figure, for spatial block cross-validation (`spatial_block_cv`, random blocks): each fold assesses entire geographic blocks."
 g_folds(cv_esp, train)
 ```
 
 
-## 2.6 Algorithms and hyperparameter tuning
+### 2.6 Algorithms and hyperparameter tuning {#sec-26}
 
 Twelve algorithms were fitted: MaxNet, logistic regression, elastic-net logistic regression, GAM (`mgcv`, `s(x, k = 3)`), MARS, naive Bayes, k-nearest neighbours, decision tree, random forest, LightGBM, XGBoost, and a single-layer neural network. Hyperparameters were tuned with the same recipes by grid search (`tune_grid`) and by Bayesian optimisation (`tune_bayes`; 15 initial points and 25 iterations for every algorithm, stopping after 10 iterations without improvement). Sensitivity was the first metric of the metric set and therefore the criterion optimised by Bayesian optimisation; for both approaches, the final configuration within each algorithm was selected by sensitivity (`select_best`), given the relevance of sensitivity in medical and public-health contexts, where failing to detect a positive site is costlier than a false alarm. Models were compared with TSS, AUC and partial ROC (partial AUC ratio). The 2025 data played no role in tuning. Both tuning approaches were run with each of the four exclusion buffers (0.5, 1, 1.5 and 2 km), as a sensitivity analysis to the buffer distance, for all combinations of cross-validation scheme, environmental filter and circular predictors.
 
-### 2.6.1 Hyperparameters and search ranges
+#### 2.6.1 Hyperparameters and search ranges {#sec-261}
 
-: **Table S3.** Algorithms, type of algorithm and hyperparameter search space of the Bayesian optimisation in the primary scenario of the *Ae. aegypti* model (no environmental filter, no circular predictors, 2 km buffer, spatial-block cross-validation).
+: Algorithms, type of algorithm and hyperparameter search space of the Bayesian optimisation in the primary scenario of the *Ae. aegypti* model (no environmental filter, no circular predictors, 2 km buffer, spatial-block cross-validation). {#tbl-s3}
 
 | Algorithm | Type | Function (engine) | Tuned hyperparameter: search range |
 |:--|:--|:--|:--|
@@ -187,19 +248,28 @@ Twelve algorithms were fitted: MaxNet, logistic regression, elastic-net logistic
 | XGBoost | Machine learning | `boost_tree` (`xgboost`) | `mtry`: 2–9; trees: 100–1,000; tree depth: 3–10; loss reduction: 10^−10^–10^1.5^ (log~10~ scale, −10 to 1.5; `dials` default); learning rate: 10^−10^–10^−1^ (log~10~ scale, −10 to −1; `dials` default) |
 | Neural network (MLP) | Machine learning | `mlp` (`nnet`) | hidden units: 1–8; penalty: 10^−4^–10^0^ (log~10~ scale, −4 to 0); epochs: 50–300 |
 
-*Note.* Bayesian optimisation used 15 initial points and 25 iterations per algorithm, stopping after 10 iterations without improvement. Classes: *Classical* = established statistical or species-distribution models; *Statistical learning* = penalised regression models; *Machine learning* = algorithms learned from data with flexible non-parametric structure. Ranges of MARS (number of terms), random forest, LightGBM and XGBoost (`mtry`, tree depth) were widened from 3–7, 2–6 and 3–6, respectively, when the selected value coincided with a limit of the original range. Ranges marked `dials` default are those of `dials` version 1.4.4. Ranges for the imported-cases model: see Section 2.8.1.
+*Note.* Bayesian optimisation used 15 initial points and 25 iterations per algorithm, stopping after 10 iterations without improvement. Classes: *Classical* = established statistical or species-distribution / ecological niche models; *Statistical learning* = penalised regression models; *Machine learning* = algorithms learned from data with flexible non-parametric structure. Ranges of MARS (number of terms), random forest, LightGBM and XGBoost (`mtry`, tree depth) were widened from 3–7, 2–6 and 3–6, respectively, when the selected value coincided with a limit of the original range. Ranges marked `dials` default are those of `dials` version 1.4.4. Ranges for the imported-cases model: see [Section 2.8.1](#sec-281).
 
 **Check of the search ranges.** After tuning, we checked whether the selected hyperparameters fell at a limit of the search range (within 5% of the range from either end). In the primary scenario of the *Ae. aegypti* model, 24 of the 56 numeric hyperparameters selected (43%) were at a limit. Among the three retained algorithms fitted without case weights, random forest had none; LightGBM had one (`loss_reduction`, at the lower limit, which corresponds to no penalty on the splits); and XGBoost had two at the upper limit (`mtry` = 9 and tree depth = 10) and the number of trees close to the lower limit (142, in a range of 100–1,000). The value `mtry` = 9 is the number of predictors and therefore cannot be higher. The tree depth of XGBoost (10) coincides with the upper limit of the range, so values above it were not explored. Limits were more frequent in the models with case weights (14 of the 24), which were not used in the primary analysis.
 
-## 2.7 Performance evaluation
+### 2.7 Performance evaluation {#sec-27}
 
 From out-of-fold predictions on the training data (internal validation), we computed sensitivity, specificity, TSS (sensitivity + specificity − 1) and AUC, and these are the metrics reported in the Results. The continuous Boyce index and PR-AUC were part of the metric set evaluated during tuning but are not used to compare scenarios. Partial ROC was computed separately from the tidymodels/tidysdm workflow with the `pROC` function of the `ntbox` package, for each of the 24 models (12 algorithms, with and without balancing). The continuous prediction of each model over the study area was evaluated against (i) the presences of the held-out test partition (internal) and (ii) the 14 presences of 2025 (external); in both evaluations the continuous prediction surface was generated with the 2017–2024 predictor layers, so the external partial ROC assesses the ranking of cells by the training-period surface against the 2025 presences and does not use the 2025 layers, using an omission threshold of E = 5%, 1,000 bootstrap iterations and 50% of the presences resampled per iteration. We report the mean partial AUC ratio and the proportion of iterations with a ratio ≤ 1. The partial ROC could not be computed for models whose prediction surface was degenerate, that is, with only a few distinct values and most of the study area at probability close to 1 (decision trees; under the environmental filter, KNN, MARS, GAM and logistic regression; and occasionally KNN and the MLP without the filter), because such surfaces provide no ranking of cells by suitability; these cases are reported as "not estimable" and the number of models affected is given for each scenario.
 
 For external validation with the 2025 data (14 presences; 14 pseudo-absences in the filtered scenario and 250 in the unfiltered scenario), we report sensitivity, specificity, TSS and AUC at a classification threshold that maximises Youden's index in the cross-validation out-of-fold predictions of each model and scenario (the 2025 data were not used to choose it). Metrics at a fixed 0.5 threshold were also computed, but a fixed 0.5 threshold is a limitation when classes are unbalanced, so the Results report the Youden threshold; for models that could not be cross-validated (GAM with the environmental filter) only the 0.5 threshold is available. Given the small number of presences, 95% confidence intervals were computed as exact Clopper–Pearson intervals for sensitivity and specificity and as percentile intervals from a stratified cell-cluster bootstrap (B = 2,000) for TSS and AUC, using the same bootstrap samples for all models.
 
-The metrics used to evaluate the models, with their formulas, range, assumptions and interpretation, are summarised in Table S4.
+All the threshold-dependent metrics are computed from the **confusion matrix**, which cross-tabulates the observed class (presence or absence) with the class predicted after applying a classification threshold to the predicted probability (@tbl-confusion). A prediction is a true positive (TP) when a presence is predicted as presence, a false negative (FN) when a presence is predicted as absence, a false positive (FP) when an absence is predicted as presence, and a true negative (TN) when an absence is predicted as absence. Sensitivity (the proportion of presences correctly predicted, TP / (TP + FN)), specificity (the proportion of absences correctly predicted, TN / (TN + FP)) and TSS (sensitivity + specificity − 1) are calculated from these four counts. In the internal validation, the matrix is built from the out-of-fold predictions on the training data; in the external validation, from the 2025 presences and pseudo-absences. In both cases the threshold is the one that maximises Youden's index in the out-of-fold predictions of each model and scenario (a fixed threshold of 0.5 is also reported). AUC is not computed from the matrix: it is calculated from the predicted probabilities and does not depend on the threshold.
 
-: **Table S4.** Evaluation metrics: formula, range of values, assumptions and interpretation.
+| Observed / Predicted | Presence | Absence |
+|:------------------------|:--------:|:-------:|
+| **Presence**            | TP (true positives) | FN (false negatives) |
+| **Absence**             | FP (false positives) | TN (true negatives) |
+
+: Confusion matrix used to compute sensitivity, specificity and TSS. {#tbl-confusion}
+
+The metrics used to evaluate the models, with their formulas, range, assumptions and interpretation, are summarised in @tbl-s4.
+
+: Evaluation metrics: formula, range of values, assumptions and interpretation. {#tbl-s4}
 
 | Metric | Formula | Range | Assumptions and caveats | Interpretation |
 |:--|:--|:--|:--|:--|
@@ -214,47 +284,54 @@ The metrics used to evaluate the models, with their formulas, range, assumptions
 
 *Note.* TP, true positives (presences predicted as presence at the threshold); FN, false negatives; TN, true negatives (pseudo-absences predicted as absence); FP, false positives; $\hat{p}$, predicted probability.
 
-### 2.7.1 Selection of the primary analysis and models
+#### 2.7.1 Selection of the primary analysis and models {#sec-271}
 
 Because the analysis crosses many analytical decisions, we defined the primary analysis by methodological criteria rather than by the highest external metric. The primary scenario was Bayesian optimisation without the environmental filter and without circular predictors, with a 2 km pseudo-absence buffer. We did not use the environmental filter as primary because it restricts pseudo-absences to climatically unsuitable areas by construction, which makes the classes easy to separate (cross-validated TSS 0.92–0.97 with the filter versus about 0.58 without it), leaves only 12–18 pseudo-absences in the 2025 set, and inflates TSS without improving the ranking of cells (partial-ROC ratio about 1.4 with the filter versus 1.8 without it). We excluded the circular predictors (temperature and elevation) because they are also the variables that define the filter and are closely tied to where presences occur, and because they changed the classification threshold and TSS but hardly the AUC or the partial-ROC ratio. We used the 2 km buffer because it applies the largest exclusion distance around presences, which lowers the risk that pseudo-absences fall on unrecorded suitable sites, and because performance did not differ consistently among buffers; external TSS and AUC were slightly higher at 2 km, but this was not the basis of the choice. The other buffers, the scenarios with the filter and with circular predictors, and grid search are reported as sensitivity analyses. We chose Bayesian optimisation as the primary tuning approach because it was defined beforehand and requires far fewer model fits than grid search, and because the choice of approach did not change the results: for the *Ae. aegypti* model, the models obtained with Bayesian optimisation and with grid search were similar in all 32 configurations (median paired difference of 0.000 in external TSS, external AUC and cross-validated TSS and AUC; B.3.1), and the effects of the analytical decisions and the performance of the three retained algorithms were the same under both.
 
 Within this scenario we retained the three algorithms that performed best and most consistently: random forest, LightGBM and XGBoost. The criteria were high external discrimination (AUC and TSS), a cross-validated TSS close to the external TSS (no sign of overestimation by cross-validation), a partial-ROC ratio above 1 in every estimable combination with the highest ratios among the algorithms, and a result that could be estimated in every scenario. Given that the external set has 14 presences, we do not rank the three algorithms against each other; they are treated as comparable candidates and, if used jointly, as members of an ensemble.
 
-### 2.7.2 Multi-criteria ranking of the algorithms (TOPSIS)
+#### 2.7.2 Multi-criteria ranking of the algorithms (TOPSIS) {#sec-272}
 
-To integrate the criteria used for model selection into a single ranking, we applied TOPSIS (Technique for Order of Preference by Similarity to Ideal Solution) to the algorithms in the primary scenario (Bayesian optimisation, no environmental filter, no circular predictors, 2 km buffer). The value of each algorithm for each criterion was the median across the two cross-validation types and the two weighting options. The criteria were external TSS, external AUC and the external partial-ROC ratio (benefit criteria), the absolute difference between cross-validated and external TSS (cost criterion) and the proportion of scenarios in which the partial ROC could be estimated (benefit criterion). Each criterion was normalised by its vector norm and given the same weight, and the closeness to the ideal solution was computed as C = D⁻ / (D⁺ + D⁻), where D⁺ and D⁻ are the Euclidean distances to the best and worst values of every criterion. To assess the dependence of the ranking on the weights, we repeated the calculation with 5,000 weight vectors drawn from a uniform Dirichlet distribution and report the probability that each algorithm ranks first and among the first three. Algorithms for which a criterion could not be computed were excluded. Because the external set has 14 presences, the ranking is descriptive and was not used to rank the retained algorithms against each other.
+As a descriptive complement to the performance metrics, and not as a criterion to select the algorithms, we integrated the criteria used for model selection into a single ranking with TOPSIS (Technique for Order of Preference by Similarity to Ideal Solution) to the algorithms in the primary scenario (Bayesian optimisation, no environmental filter, no circular predictors, 2 km buffer). The value of each algorithm for each criterion was the median across the two cross-validation types and the two weighting options. For the imported-cases model, only the models fitted without case weights were used (primary scenario). The criteria were external TSS, external AUC and the external partial-ROC ratio (benefit criteria), the absolute difference between cross-validated and external TSS (cost criterion) and the proportion of scenarios in which the partial ROC could be estimated (benefit criterion). Each criterion was normalised by its vector norm and given the same weight, and the closeness to the ideal solution was computed as C = D⁻ / (D⁺ + D⁻), where D⁺ and D⁻ are the Euclidean distances to the best and worst values of every criterion. To assess the dependence of the ranking on the weights, we repeated the calculation with 5,000 weight vectors drawn from a uniform Dirichlet distribution and report the probability that each algorithm ranks first and among the first three. Algorithms for which a criterion could not be computed were excluded. Because the external set has 14 presences, the ranking is descriptive and was not used to rank the retained algorithms against each other. The ranking is a descriptive summary: the algorithms were selected by their performance metrics ([Section 2.7.1](#sec-271)), not by their TOPSIS position. For the imported-cases model TOPSIS was applied with all the 2025 pseudo-absences and with those restricted to at least 2 km from any 2023–2024 presence ([Section 2.8.3](#sec-283)); the restricted version was run only for that model, in which 72% of the external pseudo-absences lay within 2 km of a 2023–2024 presence ([Section C.3](#sec-c3)).
 
-### 2.7.3 Effect of the analytical decisions and PCA
+#### 2.7.3 Effect of the analytical decisions and PCA {#sec-273}
 
 The study is a full factorial benchmark: 2 cross-validation schemes × 2 environmental-filter options × 4 buffers × 2 circular-predictor options = 32 configurations for each tuning approach (64 runs and 1,536 models, with 12 algorithms with and without case weights). Because every algorithm is fitted under every configuration, the algorithms act as repeated units, and the effect of each factor was estimated as the median of paired differences (same algorithm, same case-weight option and same remaining factors) with a 95% percentile interval from a bootstrap over algorithms (B = 2,000). Effects are reported for external TSS, external AUC, cross-validated TSS and the external partial-ROC ratio, and for the tuning approach (grid minus Bayesian optimisation). They are descriptive estimates of how much each decision shifts performance, not hypothesis tests, because the models are not independent samples.
 
 To explore whether the configurations rank the algorithms similarly, we ran a principal component analysis (PCA) separately for each external metric (TSS, AUC, partial-ROC ratio) on the matrix of models (rows: algorithm × cross-validation type) by configurations (columns: filter × circularity × buffer), with pairwise-complete correlations and standardised columns; configurations with fewer than five finite values were dropped. In the correlation circle each arrow is a configuration, its length shows how well it is represented on the first two components and the angle between arrows shows the similarity of the model ranking. Because the columns are standardised, the PCA shows the consistency of the ranking and not the size of the effects.
 
-### 2.7.4 Taylor diagrams
+#### 2.7.4 Taylor diagrams {#sec-274}
 
-We summarised the agreement of the predicted probabilities with two references using Taylor diagrams, which place each algorithm by its correlation with the reference (angle), the standard deviation normalised by that of the reference (radius) and the centred root-mean-square difference (distance to the reference point). In the first, the reference was the observed class of the 2025 external set (1 = presence, 0 = pseudo-absence), using the predictions of the primary scenario with stratified cross-validation and without case weights; because the reference is binary, the correlation is point-biserial and the diagram is a descriptive complement to the external metrics. In the second, the reference was the consensus of the retained algorithms (random forest, LightGBM and XGBoost), using the predictions of every algorithm over a random sample of cells of the study area (`tidysdm::predict_raster`); to avoid circularity each retained algorithm was compared with the mean of the other two, and the remaining algorithms with the mean of the three. This second diagram measures cell-by-cell agreement among prediction maps, not accuracy, and favours tree-based models because the consensus is built from them.
+We summarised the agreement of the predicted probabilities with two references using Taylor diagrams, which place each algorithm by its correlation with the reference (angle), the standard deviation normalised by that of the reference (radius) and the centred root-mean-square difference (distance to the reference point). In the first, the reference was the observed class of the 2025 external set (1 = presence, 0 = pseudo-absence), using the predictions of the primary scenario with stratified cross-validation and without case weights; because the reference is binary, the correlation is point-biserial and the diagram is a descriptive complement to the external metrics. In the second, the reference was the consensus of the retained algorithms (random forest, LightGBM and XGBoost), using the predictions of every algorithm over a random sample of cells of the study area (`tidysdm::predict_raster`); to avoid circularity each retained algorithm was compared with the mean of the other two, and the remaining algorithms with the mean of the three. This second diagram measures cell-by-cell agreement among prediction maps, not accuracy, and favours tree-based models because the consensus is built from them. Both diagrams are descriptive and were not used to select or rank the algorithms.
 
-## 2.8 Imported-cases / dengue transmission model
+### 2.8 Imported-cases / dengue transmission model {#sec-28}
 
-The imported-cases model uses the same nine predictors (Section 2.2) and the same ~500 m grid as the *Ae. aegypti* model, and the data described in Section 2.4. Cases from 2023 and 2024 were used for fitting and tuning, and cases from 2025 for external validation. The analysis mirrors that of the *Ae. aegypti* model: the primary scenario is Bayesian optimisation, no circular predictors, a 2 km buffer and spatial-block cross-validation, with the same twelve algorithms (Section 2.6), the same recipes and class-balancing options (Section 2.5) and the same evaluation scheme (Section 2.7). As in that model, precipitation (MexHiResClimDB, available only up to 2020) corresponds to the 2017–2020 layer (2020 for the 2025 validation data) and therefore does not match the years of the cases.
+The imported-cases model uses the same nine predictors ([Section 2.2](#sec-22)) and the same ~500 m grid as the *Ae. aegypti* model, and the data described in [Section 2.4](#sec-24). Cases from 2023 and 2024 were used for fitting and tuning, and cases from 2025 for external validation. The analysis mirrors that of the *Ae. aegypti* model: the primary scenario is Bayesian optimisation, no circular predictors, a 2 km buffer and spatial-block cross-validation, with the same twelve algorithms ([Section 2.6](#sec-26)), the same recipes and class-balancing options ([Section 2.5](#sec-25)) and the same evaluation scheme ([Section 2.7](#sec-27)). As in that model, precipitation (MexHiResClimDB, available only up to 2020) corresponds to the 2017–2020 layer (2020 for the 2025 validation data) and therefore does not match the years of the cases.
 
-### 2.8.1 Hyperparameter search ranges
+```{r}
+#| label: fig-s5
+#| out-width: "100%"
+#| fig-cap: "Overview of the experiments of the imported-cases model: data, data design, model fitting, evaluation, summary of the algorithms and selection of the primary analysis and models."
+knitr::include_graphics("esquema_experimentos_casos_en.png")
+```
 
-Bayesian optimisation used 15 initial points and 25 iterations, as in the *Ae. aegypti* model. Grid search was not run for the imported-cases model; the comparison between grid search and Bayesian optimisation was carried out only for the *Ae. aegypti* model (Section B.3.1). The search ranges were those of Table S3, except for the following algorithms: MARS (number of terms: 3–12), random forest (minimum node size: 2–20; `mtry`: 2–6), LightGBM (`mtry`: 2–9; tree depth: 1–8) and XGBoost (`mtry`: 2–6; trees: 20–1,000; tree depth: 1–6; learning rate: 10^−3^–10^0^, log~10~ scale). The ranges of the number of terms of MARS and of the learning rate of XGBoost were widened after the selected values coincided with a limit of the original range.
+#### 2.8.1 Hyperparameter search ranges {#sec-281}
+
+Bayesian optimisation used 15 initial points and 25 iterations, as in the *Ae. aegypti* model. Grid search was run as a sensitivity analysis for both models: in all 32 configurations for the *Ae. aegypti* model ([Section B.3.1](#sec-b31)) and in the primary scenario for the imported-cases model ([Section C.2.3](#sec-c23)). The search ranges were those of @tbl-s3, except for the following algorithms: MARS (number of terms: 3–12), random forest (minimum node size: 2–20; `mtry`: 2–6), LightGBM (`mtry`: 2–9; tree depth: 1–8) and XGBoost (`mtry`: 2–6; trees: 20–1,000; tree depth: 1–6; learning rate: 10^−3^–10^0^, log~10~ scale). The ranges of the number of terms of MARS and of the learning rate of XGBoost were widened after the selected values coincided with a limit of the original range.
 
 **Check of the search ranges.** As for the *Ae. aegypti* model, we checked whether the selected hyperparameters fell at a limit of the search range (within 5% of the range from either end). In the imported-cases model, 18 of the 56 numeric hyperparameters selected (32%) were at a limit. Among the three retained algorithms fitted without case weights, random forest had one (number of trees, 992 in a range of 100–1,000), LightGBM had one (`mtry` = 9, which is the number of predictors and therefore cannot be higher), and XGBoost had two at the upper limit (`mtry` = 6 and tree depth = 6, in ranges of 2–6 and 1–6), so that higher values were not explored. Nine of the 18 limits corresponded to models with case weights, which were not used in the primary analysis.
 
-### 2.8.2 Selection of the algorithms and consensus
+#### 2.8.2 Selection of the algorithms and consensus {#sec-282}
 
-In the primary scenario, the spatial cross-validated discrimination of the three retained algorithms was high (TSS 0.71–0.73, AUC 0.93–0.94) and no algorithm was clearly superior; LightGBM, XGBoost and random forest were among those with the highest AUC. The epidemiological probability surface was obtained as the mean of the probabilities of the same three algorithms retained for the *Ae. aegypti* model (random forest, LightGBM and XGBoost). Because no algorithm was clearly superior for imported cases (the multicriteria summaries, TOPSIS and Taylor diagrams, are presented in Part C), the consensus avoids relying on a single algorithm. For the consensus, the classification threshold was the mean of the three cross-validated Youden thresholds.
+In the primary scenario, the spatial cross-validated discrimination of the three retained algorithms was high (TSS 0.71–0.73, AUC 0.93–0.94) and no algorithm was clearly superior; LightGBM, XGBoost and random forest were among those with the highest AUC. The epidemiological probability surface was obtained as the mean of the probabilities of the same three algorithms retained for the *Ae. aegypti* model (random forest, LightGBM and XGBoost). Because no algorithm was clearly superior for imported cases (the multicriteria summaries, TOPSIS and Taylor diagrams, are presented in [Part C](#sec-part-c)), the consensus avoids relying on a single algorithm. For the consensus, the classification threshold was the mean of the three cross-validated Youden thresholds.
 
-### 2.8.3 Partial ROC and external validation
+#### 2.8.3 Partial ROC and external validation {#sec-283}
 
 The partial ROC (E = 5%; 1,000 iterations resampling 50% of the presences) exceeded random expectation in all cases (p < 0.001): the mean ratio was 1.21–1.22 (random forest, LightGBM and XGBoost) with the 2023–2024 test presences and 1.14–1.18 with the 2025 presences; the intervals of the three algorithms overlap in the external validation.
 
-External validation with the 2025 cases required a design check. Because the 2025 pseudo-absences were drawn excluding only a 2 km buffer around the 54 presences of 2025, 72% of them lay within 2 km of a 2023–2024 presence, a distance that is excluded by construction in the training data; the task thus became discriminating within the urban area, and performance was lower (three retained algorithms: TSS 0.32–0.37, AUC 0.74–0.75, with overlapping confidence intervals among algorithms). When the external pseudo-absences were restricted to those at least 2 km from any 2023–2024 presence (the rule applied in training; 271 of 974 retained), external performance was TSS 0.79–0.86 and AUC 0.95–0.97 for the three retained algorithms (consensus of the three algorithms: TSS 0.85, AUC 0.98; with all pseudo-absences, TSS 0.35 and AUC 0.76). Both validations are reported in Part C; the second is a sensitivity analysis of the validation design and was not used to select the model.
+External validation with the 2025 cases required a design check. Because the 2025 pseudo-absences were drawn excluding only a 2 km buffer around the 54 presences of 2025, 72% of them lay within 2 km of a 2023–2024 presence, a distance that is excluded by construction in the training data; the task thus became discriminating within the urban area, and performance was lower (three retained algorithms: TSS 0.32–0.37, AUC 0.74–0.75, with overlapping confidence intervals among algorithms). When the external pseudo-absences were restricted to those at least 2 km from any 2023–2024 presence (the rule applied in training; 271 of 974 retained), external performance was TSS 0.79–0.86 and AUC 0.95–0.97 for the three retained algorithms (consensus of the three algorithms: TSS 0.85, AUC 0.98; with all pseudo-absences, TSS 0.35 and AUC 0.76). Both validations are reported in [Part C](#sec-part-c); the second is a sensitivity analysis of the validation design and was not used to select the model.
 
-## 2.9 Integrated risk map
+## 2.9 Integrated risk map {#sec-29}
 
 The predicted probabilities from the epidemiological (dengue) and entomological (vector) models were used as inputs to a cluster analysis (k-means on the standardised probabilities) that classified the study area into five ordinal epidemiological risk scenarios: very low, low, moderate, high and very high. Clusters were ordered by the mean of the two probabilities (of transmission and of *Ae. aegypti* presence) of their cells, and assigned in that order to the risk levels (Figure 5D of the main text). In addition, a bivariate map of both probabilities was produced by classifying each into quintiles (5 × 5 grid) with the `biscale` package, and the Pearson correlation between them was computed.
 
@@ -267,35 +344,25 @@ To estimate the population in each risk level, the population of each locality i
 - World Health Organization. Rapid Risk Assessment of Acute Public Health Events. WHO/HSE/GAR/ARO/2012.1. Geneva: WHO; 2012.
 - Secretaría de Salud, Dirección General de Epidemiología. Manual de procedimientos de operación estandarizado de evaluación de riesgos para eventos agudos en salud pública. Ciudad de México: Secretaría de Salud; marzo de 2025.
 
-## 2.10 Reproducibility
+## 2.10 Reproducibility {#sec-210}
 
-### 2.10.1 Software
+### 2.10.1 Software {#sec-2101}
 
 Analyses were run in R 4.5.3 (Linux, x86_64) and R 4.6.0 (macOS, aarch64), using the same code on both machines. Random seeds were fixed. Google Earth Engine layers were obtained with Python 3.14 (`earthengine-api` 1.7.25, `geemap` 0.37.3, `geopandas` 1.1.3).
 
-### 2.10.2 Packages
+### 2.10.2 Packages {#sec-2102}
 
 Models were fitted with `tidymodels` 1.4.1 (`tune` 2.0.1, `parsnip` 1.4.1, `recipes` 1.3.2, `rsample` 1.3.2, `workflows` 1.3.0, `yardstick` 1.3.2, `dials` 1.4.2), `tidysdm` 1.0.4, `spatialsample` 0.6.1 and `themis` 1.0.3. Algorithm engines were `maxnet` 0.1.4, `glmnet` 4.1-10, `mgcv` 1.9-4, `earth` 5.3.6, `naivebayes` 1.0.0, `kknn` 1.4.1, `rpart` 4.1.24, `ranger` 0.18.0, `lightgbm` 4.6.0, `xgboost` 3.2.1.1 and `nnet` 7.3-20. Spatial data were handled with `terra` 1.9-11, `sf` 1.1-0 and `elevatr` 0.99.1; partial ROC with `ntbox` 0.7.2; the SPDE–INLA interpolation with `INLA` 26.6.8.
 
-### 2.10.3 Repository
+### 2.10.3 Repository {#sec-2103}
 
-The *Ae. aegypti* ovitrap database for the ZMCM (2017–2024, with its training and test partitions, and the 2025 external validation data), the study-area polygon, the three consensus rasters (probability of *Ae. aegypti* presence, probability of confirmed imported dengue cases and epidemiological risk) and the code of the machine-learning workflow (Quarto vignettes) are available in the R package `dengueriskcdmx` (Zenodo, <https://github.com/fdzul/dengueriskcdmx>, <https://fdzul.github.io/dengueriskcdmx/>). The data on confirmed dengue cases are not distributed. An interactive dashboard (<https://eclectic-alfajores-088839.netlify.app/#escenarios-epidemiológicos>) displays the probability maps and the dengue risk map.
+The *Ae. aegypti* ovitrap database for the ZMCM (2017–2024, with its training and test partitions, and the 2025 external validation data), the study-area polygon, the three consensus rasters (probability of *Ae. aegypti* presence, probability of confirmed imported dengue cases and epidemiological risk) and the code of the machine-learning workflow (a Quarto document in the `workflow/` folder of the repository and an article on the package website) are available in the R package `dengueriskcdmx` (version 0.1.0; <https://github.com/fdzul/dengueriskcdmx>, <https://fdzul.github.io/dengueriskcdmx/>; DOI [10.5281/zenodo.24739599](https://doi.org/10.5281/zenodo.24739599)). The package also provides the functions used here to summarise model performance: `metrics_class()`, `topsis_rank()` with `plot_topsis()`, and `taylor_stats()` with `plot_taylor()` (descriptive tools, not selection criteria). The data on confirmed dengue cases are not distributed. An interactive dashboard (<https://eclectic-alfajores-088839.netlify.app>; software DOI [10.5281/zenodo.24753236](https://doi.org/10.5281/zenodo.24753236)) displays the probability maps and the dengue risk map.
 
-The same data sets and rasters are available in a Python version of the package, `dengueriskcdmx` (<https://github.com/fdzul/dengueriskcdmx-py>), exported from the R package. It provides the ovitrap data as GeoDataFrames (`load_ae_aegypti()` for the full 2017–2024 database with its `split` column, the training and test partitions and the 2025 external validation data; `load_aoi()` for the study area) and opens the three rasters with `rasterio` (`read_raster()` for the layers `"aedes"`, `"dengue"` and `"risk"`). It depends on `geopandas` and `rasterio`, and the case data are not distributed either. Example:
+The same data sets and rasters are available in a Python version of the package, `dengueriskcdmx` (version 0.1.0; `pip install dengueriskcdmx`; PyPI <https://pypi.org/project/dengueriskcdmx/>; <https://github.com/fdzul/dengueriskcdmx-py>; DOI [10.5281/zenodo.24739601](https://doi.org/10.5281/zenodo.24739601)), exported from the R package. It provides the ovitrap data as GeoDataFrames (`load_ae_aegypti()` for the full 2017–2024 database with its `split` column, the training and test partitions and the 2025 external validation data; `load_aoi()` for the study area), opens the three rasters (`read_raster()` for the layers `"aedes"`, `"dengue"` and `"risk"`, which requires the optional dependency `rasterio`) and includes the same evaluation functions. The case data are not distributed either. Its usage is described in the documentation of the package (<https://fdzul.github.io/dengueriskcdmx-py/>).
 
-```python
-import dengueriskcdmx as dr
+# Part B. Results of the *Ae. aegypti* model {#sec-part-b}
 
-train = dr.load_ae_aegypti("train")          # training partition (80%)
-print(train["class"].value_counts())          # presences and pseudo-absences
-
-with dr.read_raster("risk") as r:             # bands: cluster, risk
-    risk = r.read(2)
-```
-
-# Part B. Results of the *Ae. aegypti* model (preliminary: four buffers; Bayesian optimisation and grid search)
-
-> Draft for the progress report. Grid search has been completed (32 configurations) and is compared with Bayesian optimisation in B.3.1; the main figures and tables use Bayesian optimisation. The four buffers were rerun with Bayesian optimisation; the earlier 1.5 km results were discarded because of an error in the generation of that dataset (the 1 km buffer was applied). Numbers below are medians over the stated scenarios; "external" refers to the 2025 data (14 presences). Figures were generated with `figuras_comparacion.R`.
+The main figures and tables of this part use Bayesian optimisation; grid search was run as a sensitivity analysis in all 32 configurations and is compared in [Section B.3.1](#sec-b31). Numbers are medians over the stated scenarios; "external" refers to the 2025 data (14 presences).
 
 ```{r}
 #| label: setup-resultados
@@ -322,18 +389,18 @@ proc_t <- dplyr::bind_rows(res_all, get(ls(e4)[1], envir = e4)) |> proc_a_ancho(
   dplyr::filter(buffer %in% buffers) |> dplyr::mutate(buffer = droplevels(buffer))
 ```
 
-## B.1 Data sets
+## B.1 Data sets {#sec-b1}
 
 The 2017–2024 data set contained 71 presences in every scenario. With the environmental filter it contained 76–86 pseudo-absences (about 1:1) and without the filter 1,229–1,274 (about 17:1), depending on the buffer; the stratified 80/20 split left 15–17 presences in the test set. The 2025 external set contained 14 presences and 12–18 (with filter) or 241–253 (without filter) pseudo-absences. Under the environmental filter the minimum distance between pseudo-absences and presences was ≥ 1 km at every buffer size (5.7–10.8 km in the 2025 set), so the climatic constraint, not the buffer, determined how close pseudo-absences lay to presences.
 
 ```{r}
-#| label: sfig-reduccion
+#| label: fig-s6
 #| out-width: "100%"
-#| fig-cap: "**Figure S5.** Reduction and distribution of the data. (A) Presences: raw records, records kept after thinning to one per 500 m cell, and training/test split. (B) Pseudo-absences in the training (2017–2024) and external (2025) sets, with and without the environmental filter (range across the four buffers)."
+#| fig-cap: "Reduction and distribution of the data. (A) Presences: raw records, records kept after thinning to one per 500 m cell, and training/test split. (B) Pseudo-absences in the training (2017–2024) and external (2025) sets, with and without the environmental filter (range across the four buffers)."
 knitr::include_graphics("reduccion_datos_en.png")
 ```
 
-## B.2 Performance by algorithm
+## B.2 Performance by algorithm {#sec-b2}
 
 Results in this section summarise the scenarios that are directly comparable across algorithms (without environmental filter, and with filter but without circular predictors).
 
@@ -346,31 +413,32 @@ Logistic regression, elastic-net logistic regression, the neural network and Max
 The partial-ROC ratio (E = 5%, 1,000 bootstrap iterations, 50% resampling) could be estimated for 625 of the 768 model–scenario combinations with the 2025 presences and 631 of 768 with the internal test presences (81–82%; see Methods for the cases that could not be estimated). Among the estimable combinations the median ratio was similar with the 2025 presences (1.50) and with the internal test presences (1.51), so partial ROC gave no evidence of lower performance in the external set. With the environmental filter the medians were 1.38 (external) and 1.38 (internal); without the filter, 1.56 and 1.62. The proportion of iterations with a ratio ≤ 1 was zero in every estimable combination (minimum mean ratio 1.03 external, 1.07 internal). The ratio hardly varied among buffers (medians 1.35–1.41 with the filter and 1.55–1.57 without it). By algorithm (median across scenarios, external): k-nearest neighbours 1.78 (estimable in few scenarios), random forest 1.70, LightGBM 1.60, XGBoost 1.58, GAM 1.51, MaxNet 1.51, MARS 1.50, elastic-net logistic regression 1.48, logistic regression 1.48, MLP 1.47 and naive Bayes 1.45; decision trees were lowest (1.17) and estimable in few scenarios.
 
 ```{r}
-#| label: sfig-tss-externo
+#| label: fig-s7
 #| fig-width: 11
 #| fig-height: 6
-#| fig-cap: "**Figure S6.** External TSS (2025) by algorithm, scenario and buffer (Bayesian optimisation). Grey: not estimable. *: 95% CI includes 0."
+#| fig-cap: "External TSS (2025) by algorithm, scenario and buffer (Bayesian optimisation). Grey: not estimable. *: 95% CI includes 0."
 g_heatmap(res, "tss_ext", tuning_)
 ```
 
 ```{r}
-#| label: sfig-auc-externo
+#| label: fig-s8
 #| fig-width: 11
 #| fig-height: 6
-#| fig-cap: "**Figure S7.** External AUC (2025). Grey: not estimable. *: 95% CI includes 0.5."
+#| fig-cap: "External AUC (2025). Grey: not estimable. *: 95% CI includes 0.5."
 g_heatmap(res, "auc_ext", tuning_)
 ```
 
 ```{r}
-#| label: sfig-proc-externo
+#| label: fig-s9
 #| fig-width: 11
 #| fig-height: 6
-#| fig-cap: "**Figure S8.** Partial-ROC ratio (E = 5%) with the 2025 presences. 1 = no better than random. Grey: not estimable."
+#| fig-cap: "Partial-ROC ratio (E = 5%) with the 2025 presences. 1 = no better than random. Grey: not estimable."
 g_heatmap_proc(proc, "ratio_external", tuning_)
 ```
 
 ```{r}
-#| label: tabla-ranking
+#| label: tbl-s5
+#| tbl-cap: "Medians over without-filter scenarios and with-filter scenarios without circular predictors."
 ranking <- res |>
   dplyr::filter(filtro == "No env. filter" | circ == "Without circularity") |>
   dplyr::group_by(algoritmo) |>
@@ -383,11 +451,12 @@ ranking <- res |>
       dplyr::group_by(algoritmo) |>
       dplyr::summarise(`pROC ext` = median(ratio_external, na.rm = TRUE), .groups = "drop"), by = "algoritmo") |>
   dplyr::arrange(dplyr::desc(`TSS ext`))
-knitr::kable(ranking, digits = 2, caption = "Table S5. Medians over without-filter scenarios and with-filter scenarios without circular predictors.")
+knitr::kable(ranking, digits = 2)
 ```
 
 ```{r}
-#| label: tabla-ranking-primario
+#| label: tbl-s6
+#| tbl-cap: "Primary scenario (no environmental filter, no circular predictors, 2 km buffer): medians over CV type and with/without case weights."
 ranking_prim <- res |>
   dplyr::filter(filtro == "No env. filter", circ == "Without circularity", buffer == "2 km") |>
   dplyr::group_by(algoritmo) |>
@@ -400,55 +469,55 @@ ranking_prim <- res |>
       dplyr::group_by(algoritmo) |>
       dplyr::summarise(`pROC ext` = median(ratio_external, na.rm = TRUE), .groups = "drop"), by = "algoritmo") |>
   dplyr::arrange(dplyr::desc(`TSS ext`))
-knitr::kable(ranking_prim, digits = 2, caption = "Table S6. Primary scenario (no environmental filter, no circular predictors, 2 km buffer): medians over CV type and with/without case weights.")
+knitr::kable(ranking_prim, digits = 2)
 ```
 
-### B.2.1 Multi-criteria ranking (TOPSIS)
+### B.2.1 Multi-criteria ranking (TOPSIS) {#sec-b21}
 
-In the primary scenario, TOPSIS with equal weights ranked XGBoost first (closeness to the ideal solution 0.88), followed by LightGBM (0.77), MARS (0.67), random forest (0.66), GAM (0.61) and k-nearest neighbours (0.52); MaxNet and the logistic models, naive Bayes and the neural network were last (0.26–0.43). The decision tree was excluded because its partial ROC could not be estimated in the primary scenario (it was estimable in 16% of combinations). The three tree ensembles were therefore among the first four. MARS reached third place because of the small difference between its cross-validated and external TSS and not because of its discrimination (external TSS 0.58, AUC 0.83), and it differed from random forest by 0.01. With random weights, the probability of ranking among the first three was 0.90 for XGBoost, 0.78 for LightGBM and 0.59 for random forest, against 0.35 for MARS; XGBoost and LightGBM ranked first in 64% and 35% of the draws. k-nearest neighbours fell to sixth place because its partial ROC could be estimated in only 42% of combinations and its cross-validated TSS was 0.26 below its external TSS. The ranking supports the choice of the tree ensembles, but the differences among the first four are small relative to the uncertainty of the external set.
+TOPSIS is a descriptive summary and not the criterion used to select the algorithms ([Section 2.7.2](#sec-272)). For this model, the criteria of each algorithm are the median over the two cross-validation types (random and spatial-block) and the two weighting options (with and without weights) in the primary scenario; the TOPSIS of the imported-cases model uses only the models fitted without case weights ([Section C.2.1](#sec-c21)). In the primary scenario, TOPSIS with equal weights ranked XGBoost first (closeness to the ideal solution 0.88), followed by LightGBM (0.77), MARS (0.67), random forest (0.66), GAM (0.61) and k-nearest neighbours (0.52); MaxNet and the logistic models, naive Bayes and the neural network were last (0.26–0.43). The decision tree was excluded because its partial ROC could not be estimated in the primary scenario (it was estimable in 16% of combinations). The three tree ensembles were therefore among the first four. MARS reached third place because of the small difference between its cross-validated and external TSS and not because of its discrimination (external TSS 0.58, AUC 0.83), and it differed from random forest by 0.01. With random weights, the probability of ranking among the first three was 0.90 for XGBoost, 0.78 for LightGBM and 0.59 for random forest, against 0.35 for MARS; XGBoost and LightGBM ranked first in 64% and 35% of the draws. k-nearest neighbours fell to sixth place because its partial ROC could be estimated in only 42% of combinations and its cross-validated TSS was 0.26 below its external TSS. The ranking supports the choice of the tree ensembles, but the differences among the first four are small relative to the uncertainty of the external set.
 
 ```{r}
-#| label: sfig-topsis
+#| label: fig-s10
 #| fig-width: 8
 #| fig-height: 4.5
-#| fig-cap: "**Figure S9.** Multi-criteria ranking (TOPSIS, equal weights) of the algorithms in the primary scenario. Bars sorted by performance score (closeness to the ideal solution, 0–1); one colour per algorithm."
+#| fig-cap: "Multi-criteria ranking (TOPSIS, equal weights) of the algorithms in the primary scenario. Bars sorted by performance score (closeness to the ideal solution, 0–1); one colour per algorithm."
 tp <- topsis_modelos(pca_datos(res, proc), tuning_sel = tuning_)
 g_topsis(tp)
 ```
 
 ```{r}
-#| label: tabla-topsis
+#| label: tbl-s7
+#| tbl-cap: "TOPSIS in the primary scenario: criteria (medians), closeness to the ideal solution (C) and rank with equal weights, and probability of ranking among the first three and first with random weights."
 knitr::kable(dplyr::transmute(tp$tabla, Algorithm = algoritmo, `External TSS` = tss_ext, `External AUC` = auc_ext,
                               `External pROC` = ratio_external, `|TSS CV - TSS ext|` = gap_abs, `Estimable pROC` = estimable,
-                              C = C, Rank = rango, `P(top 3)` = p_top3, `P(first)` = p_rango1), digits = 2,
-             caption = "Table S7. TOPSIS in the primary scenario: criteria (medians), closeness to the ideal solution (C) and rank with equal weights, and probability of ranking among the first three and first with random weights.")
+                              C = C, Rank = rango, `P(top 3)` = p_top3, `P(first)` = p_rango1), digits = 2)
 ```
 
 ```{r}
-#| label: sfig-taylor
+#| label: fig-s11
 #| fig-width: 7
 #| fig-height: 6.5
-#| fig-cap: "**Figure S10.** Taylor diagram of the algorithms in the 2025 external validation (primary scenario, Bayesian optimisation, stratified cross-validation, without case weights). Angle: correlation between predicted probability and observed class (0/1); radius: standard deviation of the prediction normalised by the observed one; dashed lines: centred RMS difference; black diamond: reference (observation). Closer to the diamond = better."
+#| fig-cap: "Taylor diagram of the algorithms in the 2025 external validation (primary scenario, Bayesian optimisation, stratified cross-validation, without case weights). Angle: correlation between predicted probability and observed class (0/1); radius: standard deviation of the prediction normalised by the observed one; dashed lines: centred RMS difference; black diamond: reference (observation). Closer to the diamond = better."
 load(file.path(dir_qmd, "taylor_datos.RData"))
 st <- pred_ext |> dplyr::filter(cv == "cv5", !stringr::str_detect(modelo, "wdb"), !is.na(pred)) |> taylor_stats()
 g_taylor(st)
 ```
 
-In the Taylor diagram against the observed 2025 class (Figure S10), no algorithm approached the reference point: the highest correlation between predicted probability and observed class was about 0.55 (KNN), as expected with a binary reference and 14 presences. Random Forest, XGBoost, LightGBM, KNN and Decision Tree had the highest correlations (about 0.4–0.55), and MaxNet, Naive Bayes and MLP were close to uncorrelated (r below about 0.2). MaxNet, GAM and Logistic Regression were over-dispersed relative to the observation without a corresponding correlation, whereas Random Forest, MARS, Naive Bayes and MLP were under-dispersed. The ordering was broadly consistent with TOPSIS, but differences among the best algorithms are within what 14 presences can resolve.
+The Taylor diagrams are descriptive and were not used to select the algorithms ([Section 2.7.4](#sec-274)). In the Taylor diagram against the observed 2025 class (@fig-s11), no algorithm approached the reference point: the highest correlation between predicted probability and observed class was about 0.55 (KNN), as expected with a binary reference and 14 presences. Random Forest, XGBoost, LightGBM, KNN and Decision Tree had the highest correlations (about 0.4–0.55), and MaxNet, Naive Bayes and MLP were close to uncorrelated (r below about 0.2). MaxNet, GAM and Logistic Regression were over-dispersed relative to the observation without a corresponding correlation, whereas Random Forest, MARS, Naive Bayes and MLP were under-dispersed. The ordering was broadly consistent with TOPSIS, but differences among the best algorithms are within what 14 presences can resolve.
 
 ```{r}
-#| label: sfig-taylor-consenso
+#| label: fig-s12
 #| fig-width: 7
 #| fig-height: 6.5
-#| fig-cap: "**Figure S11.** Taylor diagram with a continuous reference: consensus of the retained models (mean of Random Forest, LightGBM and XGBoost) over a random sample of study-area cells. For each retained algorithm the reference is the mean of the other two (to avoid circularity); for the others, the mean of the three. It measures cell-by-cell agreement among maps, not accuracy against observations."
+#| fig-cap: "Taylor diagram with a continuous reference: consensus of the retained models (mean of Random Forest, LightGBM and XGBoost) over a random sample of study-area cells. For each retained algorithm the reference is the mean of the other two (to avoid circularity); for the others, the mean of the three. It measures cell-by-cell agreement among maps, not accuracy against observations."
 load(file.path(dir_qmd, "taylor_mapa.RData"))
 st2 <- pred_mapa |> dplyr::filter(!is.na(pred)) |> taylor_ref_consenso(excluir_ref = FALSE) |> taylor_stats()
 g_taylor(st2)
 ```
 
-Using as reference the consensus of the retained models (Figure S11; each retained algorithm against the mean of the other two), Random Forest, LightGBM and XGBoost agreed closely with each other (r about 0.93–0.96). The remaining algorithms agreed less with the consensus: MARS, Naive Bayes, Decision Tree and MLP (r about 0.80–0.87), KNN and GAM (about 0.75), and MaxNet, Logistic Regression and LRE (about 0.60). MaxNet was the most divergent and over-dispersed, whereas Logistic Regression and LRE produced much smoother probabilities. This figure measures cell-by-cell agreement among maps, not accuracy, and favours tree-based models because the consensus is built from them. Agreement among models was higher than their correlation with the 2025 presences, which suggests that the ceiling on external performance lies in the small validation set rather than in disagreement among algorithms.
+Using as reference the consensus of the retained models (@fig-s12; each retained algorithm against the mean of the other two), Random Forest, LightGBM and XGBoost agreed closely with each other (r about 0.93–0.96). The remaining algorithms agreed less with the consensus: MARS, Naive Bayes, Decision Tree and MLP (r about 0.80–0.87), KNN and GAM (about 0.75), and MaxNet, Logistic Regression and LRE (about 0.60). MaxNet was the most divergent and over-dispersed, whereas Logistic Regression and LRE produced much smoother probabilities. This figure measures cell-by-cell agreement among maps, not accuracy, and favours tree-based models because the consensus is built from them. Agreement among models was higher than their correlation with the 2025 presences, which suggests that the ceiling on external performance lies in the small validation set rather than in disagreement among algorithms.
 
-## B.3 Effect of analytical decisions
+## B.3 Effect of analytical decisions {#sec-b3}
 
 Effects are paired median differences (same algorithm, same remaining factors) with 95% bootstrap intervals over algorithms; they are descriptive, not inferential.
 
@@ -472,70 +541,70 @@ The buffer had a small effect, and it was clearer without the environmental filt
 Spatial-block cross-validation gave lower cross-validated TSS (−0.08), as expected from a stricter design, but did not change external performance. Case weights had no effect on median performance, although they raised LightGBM (median external TSS 0.62 → 0.69) and random forest (0.64 → 0.67) and lowered KNN (0.80 → 0.72) and naive Bayes (median paired difference −0.14).
 
 ```{r}
-#| label: sfig-gap-tss
+#| label: fig-s13
 #| fig-width: 11
 #| fig-height: 6
-#| fig-cap: "**Figure S12.** Generalisation gap (cross-validated minus external TSS)."
+#| fig-cap: "Generalisation gap (cross-validated minus external TSS)."
 g_heatmap(res, "gap", tuning_)
 ```
 
 ```{r}
-#| label: sfig-gap-proc
+#| label: fig-s14
 #| fig-width: 11
 #| fig-height: 6
-#| fig-cap: "**Figure S13.** Partial-ROC gap (internal minus external ratio). Negative: higher ratio with 2025 presences; positive: higher with the internal test presences."
+#| fig-cap: "Partial-ROC gap (internal minus external ratio). Negative: higher ratio with 2025 presences; positive: higher with the internal test presences."
 g_heatmap_proc(proc, "gap_proc", tuning_)
 ```
 
 ```{r}
-#| label: sfig-mancuernas
+#| label: fig-s15
 #| fig-width: 8
 #| fig-height: 7
-#| fig-cap: "**Figure S14.** Internal (cross-validated, Youden) versus external TSS, spatial-block CV, 2 km buffer."
+#| fig-cap: "Internal (cross-validated, Youden) versus external TSS, spatial-block CV, 2 km buffer."
 g_dumbbell(res, tuning = tuning_, cv = "Spatial-block CV", buffer = "2 km")
 ```
 
 Note: in the table below the comparison "1 km vs 2 km" is 1 minus 2 and pools the scenarios with and without the filter; because the buffer effect differs between them (see the stratified table that follows), the stratified rows, not the pooled one, should be interpreted.
 
 ```{r}
-#| label: tabla-efectos
+#| label: tbl-s8
+#| tbl-cap: "Paired median differences with 95% bootstrap intervals over algorithms."
 efectos <- dplyr::bind_rows(
   tabla_efectos(res, "tss_ext") |> dplyr::mutate(metric = "External TSS"),
   tabla_efectos(res, "auc_ext") |> dplyr::mutate(metric = "External AUC"),
   tabla_efectos(res, "tss_cv")  |> dplyr::mutate(metric = "CV TSS"))
 knitr::kable(dplyr::select(efectos, metric, comparacion, mediana, lo, hi, n_pares), digits = 3,
-             col.names = c("Metric", "Comparison", "Median diff.", "2.5%", "97.5%", "Pairs"),
-             caption = "Table S8. Paired median differences with 95% bootstrap intervals over algorithms.")
+             col.names = c("Metric", "Comparison", "Median diff.", "2.5%", "97.5%", "Pairs"))
 ```
 
 ```{r}
-#| label: tabla-buffer-filtro
+#| label: tbl-s9
+#| tbl-cap: "Buffer effect (2 km minus 1 km) separately for each filter scenario."
 buffer_filtro <- purrr::map_dfr(c("No env. filter", "Env. filter"), function(f)
   dplyr::bind_rows(
     efecto_pareado(dplyr::filter(res, filtro == f), "buffer", "2 km", "1 km", "tss_ext"),
     efecto_pareado(dplyr::filter(res, filtro == f), "buffer", "2 km", "1 km", "auc_ext"),
     efecto_pareado(dplyr::filter(res, filtro == f), "buffer", "2 km", "1 km", "tss_cv")) |>
     dplyr::mutate(filtro = f))
-knitr::kable(dplyr::select(buffer_filtro, filtro, var, mediana, lo, hi, n_pares), digits = 3,
-             caption = "Table S9. Buffer effect (2 km minus 1 km) separately for each filter scenario.")
+knitr::kable(dplyr::select(buffer_filtro, filtro, var, mediana, lo, hi, n_pares), digits = 3)
 ```
 
 ```{r}
-#| label: sfig-forest
+#| label: fig-s16
 #| fig-width: 14
 #| fig-height: 5.5
-#| fig-cap: "**Figure S15.** Paired effect of each analytical factor on external TSS, AUC and partial ROC (one panel per metric), with Bayesian optimisation and grid search, and the paired grid-minus-Bayes difference."
+#| fig-cap: "Paired effect of each analytical factor on external TSS, AUC and partial ROC (one panel per metric), with Bayesian optimisation and grid search, and the paired grid-minus-Bayes difference."
 g_forest_multi(pca_datos(res_t, proc_t))
 ```
 
-For the three external metrics (Figure S15), the factors with the largest effects were the environmental filter and the circular predictors, the buffer had small effects, and the cross-validation scheme and case weights had practically none. The effects were the same under grid search and Bayesian optimisation, and the paired grid-minus-Bayes difference was centred on zero.
+For the three external metrics (@fig-s16), the factors with the largest effects were the environmental filter and the circular predictors, the buffer had small effects, and the cross-validation scheme and case weights had practically none. The effects were the same under grid search and Bayesian optimisation, and the paired grid-minus-Bayes difference was centred on zero.
 
 
 ```{r}
-#| label: sfig-pca
+#| label: fig-s17
 #| fig-width: 13
 #| fig-height: 6
-#| fig-cap: "**Figure S16.** Per-metric PCA (exploratory; correlation circle). Each arrow is one configuration (filter × circularity × buffer; colour = filter/circularity, symbol = buffer); individuals are models × CV type. Overlapping arrows indicate that the configurations rank the models equivalently."
+#| fig-cap: "Per-metric PCA (exploratory; correlation circle). Each arrow is one configuration (filter × circularity × buffer; colour = filter/circularity, symbol = buffer); individuals are models × CV type. Overlapping arrows indicate that the configurations rank the models equivalently."
 library(patchwork)
 d_pca <- pca_datos(res, proc)
 (g_pca_metrica(d_pca, "tss_ext", tuning_, "External TSS") +
@@ -546,34 +615,34 @@ d_pca <- pca_datos(res, proc)
 
 For external AUC, the arrows group mainly by environmental filter and circularity, and those of the four buffers tend to coincide within each group. External TSS is the noisiest metric (several arrows are poorly represented on the first two components and some buffers separate), consistent with its being computed from only 14 presences and with the small differences in the preceding table. For external partial ROC, the arrows form two separate groups (by environmental filter and circularity); within each group the four buffers nearly coincide, with somewhat more scatter in the wider group. The first component explains 54% of the variance, the best representation of the three metrics. This is a descriptive figure, not a hypothesis test.
 
-### B.3.1 Grid search versus Bayesian optimisation
+### B.3.1 Grid search versus Bayesian optimisation {#sec-b31}
 
 Both tuning approaches were run in all 32 configurations and gave practically the same results. Paired by algorithm and configuration (738 pairs), the median difference (grid minus Bayesian) was 0.000 for external TSS, external AUC, cross-validated TSS and cross-validated AUC. The difference exceeded 0.05 in 22% of the pairs for external TSS, but in only 4% for external AUC, 2% for cross-validated TSS and 1% for cross-validated AUC. External TSS is the least stable because it depends on a single threshold evaluated on 14 presences, so small changes in the selected hyperparameters move it in steps. The effect of the analytical decisions did not depend on the tuning approach: external TSS was about 0.49 without and 0.86–0.87 with the environmental filter under both, and the 2 km buffer raised external TSS without the filter by 0.04–0.07 under both (grid: +0.06, +0.07, +0.04 versus 0.5, 1 and 1.5 km). The partial-ROC ratio was also equivalent: it could be estimated in 1,255 of 1,536 combinations with grid search (629 external, 626 internal) and in 1,256 with Bayesian optimisation, with external medians of 1.38 with the filter and 1.56 without it in both, and 1.49–1.50 at every buffer.
 
 In the primary scenario (no filter, no circular predictors, 2 km), random forest, LightGBM and XGBoost also behaved the same under both approaches: external AUC differed by at most 0.03 and cross-validated TSS by at most 0.06 across the combinations, and the partial-ROC ratio of the three algorithms was within 0.05. External TSS of individual combinations shifted between −0.28 and +0.07 (for example random forest with weights and spatial-block CV, 0.80 with Bayesian optimisation versus 0.52 with grid search), which illustrates the sensitivity of TSS to the threshold rather than a systematic advantage of either approach. Neither approach was therefore better overall, and Bayesian optimisation is kept as the primary analysis because it was defined beforehand and requires far fewer model fits.
 
 ```{r}
-#| label: tabla-tuning
+#| label: tbl-s10
+#| tbl-cap: "Paired effect of the tuning approach (grid search minus Bayesian optimisation)."
 tuning_ef <- dplyr::bind_rows(
   efecto_pareado(res_t, "tuning", "Grid search", "Bayesian opt.", "tss_ext"),
   efecto_pareado(res_t, "tuning", "Grid search", "Bayesian opt.", "auc_ext"),
   efecto_pareado(res_t, "tuning", "Grid search", "Bayesian opt.", "tss_cv"),
   efecto_pareado(res_t, "tuning", "Grid search", "Bayesian opt.", "auc_cv"))
 knitr::kable(dplyr::select(tuning_ef, var, mediana, lo, hi, n_pares), digits = 3,
-             col.names = c("Metric", "Median diff. (grid - Bayes)", "2.5%", "97.5%", "Pairs"),
-             caption = "Table S10. Paired effect of the tuning approach (grid search minus Bayesian optimisation).")
+             col.names = c("Metric", "Median diff. (grid - Bayes)", "2.5%", "97.5%", "Pairs"))
 ```
 
-## B.4 Models that could not be estimated
+## B.4 Models that could not be estimated {#sec-b4}
 
 The GAM could not be cross-validated (no out-of-fold predictions, hence no cross-validated metrics or Youden threshold) in 15 of the 16 scenarios with environmental filter (30 of its 32 models, with and without case weights); its Youden-threshold metrics, cross-validated and external, are not reported for those scenarios, whereas metrics at the 0.5 threshold were computed. The partial ROC was not estimable for 280 of 1,536 model–scenario–validation combinations (18%): 201 produced no result (probably because the predicted surface was degenerate, with extensive ties) and 79 had fewer than 50% valid bootstrap iterations. They concentrated in the scenarios with environmental filter (182 of 280), in decision trees, k-nearest neighbours, MARS, GAM and logistic regression, and, without the filter, in decision trees and k-nearest neighbours. These cells are shown in grey in all figures.
 
-## B.5 Limitations specific to these results
+## B.5 Limitations specific to these results {#sec-b5}
 
 \(i\) The external set has 14 presences and, with the environmental filter, 12–18 pseudo-absences, so TSS takes discrete steps (about 0.07) and its confidence intervals are wide. \(ii\) The 2025 evaluation is temporal but not spatially independent of the training data. \(iii\) Environmental-filter and circularity comparisons change the evaluation data as well as the model. \(iv\) The main results are for Bayesian optimisation at four buffers; grid search gave equivalent results (B.3.1). \(v\) TOPSIS and the Taylor diagrams are descriptive summaries of an external set with 14 presences and were not used to rank the retained algorithms against each other. \(vi\) The collinearity check was done on the data without circular predictors (nine predictors, as in the primary analysis); the scenarios with temperature and elevation were not checked separately.
 
 
-## B.6 Preliminary conclusions and models that could be used with reservations
+## B.6 Conclusions and models that could be used with reservations {#sec-b6}
 
 **General description.** Across the algorithms, scenarios and buffers examined, external discrimination was good for tree ensembles and k-nearest neighbours (median AUC 0.92–0.94), moderate for MARS, MaxNet, GAM, the logistic models and naive Bayes (0.82–0.85), and poor for the neural network (0.78) and the decision tree (0.70). Analytical decisions affected the estimate of performance more than the choice of algorithm in some cases: the environmental filter and the circular predictors raised external TSS by 0.33 and 0.17, the 2 km buffer raised external TSS by 0.04–0.07 without the filter, and spatial-block cross-validation lowered the cross-validated TSS by 0.08 without changing external performance. Case weights did not change median performance.
 
@@ -589,7 +658,7 @@ The GAM could not be cross-validated (no out-of-fold predictions, hence no cross
 - *Circular predictors.* Temperature and elevation make the classes separable almost by construction under the filter, and inflate TSS.
 - *Temporal, not spatial, independence.* The 2025 data are independent in time but come from the same area, so external performance does not measure transfer to new areas.
 - *Tuning approach.* The conclusions are based on Bayesian optimisation (four buffers); grid search gave equivalent results (B.3.1), so they do not depend on the tuning approach.
-- *Supporting summaries.* TOPSIS (B.2.1) and the Taylor diagrams are consistent with the choice of random forest, LightGBM and XGBoost, which formed the group of highest mutual agreement; they are descriptive and do not distinguish among the three.
+- *Supporting summaries.* TOPSIS ([Section B.2.1](#sec-b21)) and the Taylor diagrams are consistent with the choice of random forest, LightGBM and XGBoost, which formed the group of highest mutual agreement; they are descriptive and do not distinguish among the three.
 
 
 ```{r}
@@ -639,21 +708,23 @@ rango_cor <- function(f_tif) {
 f_aedes3  <- file.path(dir_qmd, "qmd_bayes_v2/aedes_3modelos_scv5.tif")
 ```
 
-## B.7 Predictive maps of the retained algorithms and of the consensus
+## B.7 Predictive maps of the retained algorithms and of the consensus {#sec-b7}
 
-The probability of *Ae. aegypti* presence in the main text is the consensus, defined as the mean of the probabilities predicted by the three retained algorithms (random forest, LightGBM and XGBoost; Section 2.9). Figure S17 shows the map of each algorithm and the consensus in the primary scenario (Bayesian optimisation, spatial-block cross-validation, no environmental filter, no circular predictors, 2 km buffer). The Pearson correlation between the maps of the three algorithms ranged from `r rango_cor(f_aedes3)` (cells of about 500 m).
+The probability of *Ae. aegypti* presence in the main text is the consensus, defined as the mean of the probabilities predicted by the three retained algorithms (random forest, LightGBM and XGBoost; [Section 2.9](#sec-29)). @fig-s18 shows the map of each algorithm and the consensus in the primary scenario (Bayesian optimisation, spatial-block cross-validation, no environmental filter, no circular predictors, 2 km buffer). The Pearson correlation between the maps of the three algorithms ranged from `r rango_cor(f_aedes3)` (cells of about 500 m).
 
+::: {#fig-s18}
 ```{r}
 #| label: sfig-mapas-aedes
 #| eval: !expr knitr::is_html_output()
 mapa_grid(capas_algoritmos(f_aedes3))
 ```
 
-**Figure S17.** Predicted probability of *Ae. aegypti* presence in the ZMCM by algorithm and consensus (mean of the three), in the primary scenario. Blue line: study area; white lines: boroughs of Mexico City. Interactive maps (HTML version; the basemap requires an internet connection).
+Predicted probability of *Ae. aegypti* presence in the ZMCM by algorithm and consensus (mean of the three), in the primary scenario. Blue line: study area; white lines: boroughs of Mexico City. Interactive maps (HTML version; the basemap requires an internet connection).
+:::
 
-# Part C. Results of the imported-cases (dengue) model
+# Part C. Results of the imported-cases (dengue) model {#sec-part-c}
 
-Results are shown for the primary scenario (Bayesian optimisation, no environmental filter, no circular predictors, 2 km buffer). Two versions of the external validation with the 2025 cases are presented: with all the 2025 pseudo-absences, and with the external pseudo-absences restricted to those at least 2 km from any 2023–2024 presence (the rule applied in training; Section 2.8.3).
+Results are shown for the primary scenario (Bayesian optimisation, no environmental filter, no circular predictors, 2 km buffer). Two versions of the external validation with the 2025 cases are presented: with all the 2025 pseudo-absences, and with the external pseudo-absences restricted to those at least 2 km from any 2023–2024 presence (the rule applied in training; [Section 2.8.3](#sec-283)).
 
 ```{r}
 #| label: setup-casos
@@ -685,23 +756,25 @@ proc_c <- proc_a_ancho(e_p$resultados_long)
 cfg_proc <- dplyr::distinct(proc_c, tuning, cv, filtro, buffer, circ)
 d_c_o <- pca_datos(res_c_o, proc_c) |> dplyr::semi_join(cfg_proc, by = c("tuning", "cv", "filtro", "buffer", "circ"))
 d_c_f <- pca_datos(res_c_f, proc_c) |> dplyr::semi_join(cfg_proc, by = c("tuning", "cv", "filtro", "buffer", "circ"))
-tp_c_o <- topsis_modelos(d_c_o)
-tp_c_f <- topsis_modelos(d_c_f)
+# imported-cases model: only the models fitted without case weights (consistent with the primary scenario)
+tp_c_o <- topsis_modelos(d_c_o, balanceo_sel = "No balancing")
+tp_c_f <- topsis_modelos(d_c_f, balanceo_sel = "No balancing")
 
 e_t <- new.env(); load(file.path(dir_casos, "taylor_datos_casos.RData"), envir = e_t)
 pred_c <- e_t$pred_ext
 ```
 
-## C.1 Data sets
+## C.1 Data sets {#sec-c1}
 
-The 2023–2024 data set comprised 632 presences and, in the primary scenario (no environmental filter, 2 km buffer), 2,030 pseudo-absences. The 2025 external set comprised 54 presences and 974 pseudo-absences, of which 271 were at least 2 km from any 2023–2024 presence. The sizes of the data sets for the four buffers, with and without the environmental filter, are given in Section 2.4.2.
+The 2023–2024 data set comprised 632 presences and, in the primary scenario (no environmental filter, 2 km buffer), 2,030 pseudo-absences. The 2025 external set comprised 54 presences and 974 pseudo-absences, of which 271 were at least 2 km from any 2023–2024 presence. The sizes of the data sets for the four buffers, with and without the environmental filter, are given in [Section 2.4.2](#sec-242).
 
-## C.2 Performance by algorithm
+## C.2 Performance by algorithm {#sec-c2}
 
 In the primary scenario, the spatial cross-validated discrimination of the three retained algorithms (random forest, LightGBM and XGBoost) was high (TSS 0.71–0.73, AUC 0.93–0.94) and no algorithm was clearly superior. With all the 2025 pseudo-absences, the external TSS and AUC of the three retained algorithms were 0.32–0.37 and 0.74–0.75; when the external pseudo-absences were restricted to those at least 2 km from any 2023–2024 presence, they were 0.79–0.86 and 0.95–0.97 (consensus of the three algorithms: TSS 0.85, AUC 0.98; with all pseudo-absences, TSS 0.35 and AUC 0.76). The partial ROC (E = 5%) exceeded random expectation in all cases (p < 0.001): the mean ratio was 1.21–1.22 with the 2023–2024 test presences and 1.14–1.18 with the 2025 presences, with overlapping intervals among the three algorithms in the external validation.
 
 ```{r}
-#| label: tabla-casos-primario
+#| label: tbl-s11
+#| tbl-cap: "Imported-cases model, primary scenario: cross-validated (spatial blocks) and external performance by algorithm (Youden threshold; models without case weights). External: all = all 2025 pseudo-absences; filtered = pseudo-absences at least 2 km from any 2023–2024 presence."
 cfg_c <- dplyr::distinct(e_p$resultados_long, tuning, cv, filtro, buffer, circ) |> dplyr::filter(cv == "scv5")
 base_c <- rl_orig_c |>
   dplyr::semi_join(cfg_c, by = c("tuning", "cv", "filtro", "buffer", "circ")) |>
@@ -727,93 +800,96 @@ tabla_c <- dplyr::left_join(ancho_c, filt_c, by = "model") |>
   dplyr::select(Algorithm, `CV TSS`, `CV AUC`, `External TSS (all)`, `External AUC (all)`,
                 `External TSS (filtered)`, `External AUC (filtered)`) |>
   dplyr::arrange(dplyr::desc(`External AUC (filtered)`))
-knitr::kable(tabla_c, digits = 2,
-             caption = "Table S11. Imported-cases model, primary scenario: cross-validated (spatial blocks) and external performance by algorithm (Youden threshold; models without case weights). External: all = all 2025 pseudo-absences; filtered = pseudo-absences at least 2 km from any 2023–2024 presence.")
+knitr::kable(tabla_c, digits = 2)
 ```
 
-### C.2.1 Multi-criteria ranking (TOPSIS)
+### C.2.1 Multi-criteria ranking (TOPSIS) {#sec-c21}
 
-With all the 2025 pseudo-absences, TOPSIS with equal weights ranked XGBoost first (closeness to the ideal solution 0.96), with random forest and LightGBM fifth and sixth (0.53 and 0.50) and small differences among them (Figure S18). When the external pseudo-absences were restricted to those at least 2 km from any 2023–2024 presence (Figure S19), the ranking favoured the models with the smallest gap between the cross-validated and the external TSS (logistic regression, elastic-net logistic regression and GAM), although the tree-based models had the highest external TSS (0.77–0.83 versus 0.71–0.72) and AUC (0.96 versus 0.92); for this reason TOPSIS was not used to choose among algorithms.
+As in the *Ae. aegypti* model, TOPSIS is a descriptive summary and not the criterion used to select the algorithms ([Section 2.7.2](#sec-272)); here it uses only the models fitted without case weights, which are those of the primary scenario. With all the 2025 pseudo-absences, TOPSIS with equal weights ranked XGBoost first (closeness to the ideal solution 0.97; first in 92% of the random weight vectors), followed by KNN (0.83), LightGBM (0.82), GAM (0.80) and MaxNet (0.79), with random forest sixth (0.75); the differences among the second to the sixth were small (@fig-s19). When the external pseudo-absences were restricted to those at least 2 km from any 2023–2024 presence (@fig-s20), the ranking favoured the models with the smallest gap between the cross-validated and the external TSS (elastic-net logistic regression, GAM and logistic regression, 0.92, 0.91 and 0.91; gap 0.01–0.02), although the tree-based models had the highest external TSS (XGBoost 0.86, LightGBM 0.82 and random forest 0.79, versus 0.71–0.74) and AUC (0.95–0.97 versus 0.93–0.94); XGBoost, LightGBM and random forest ranked ninth, seventh and sixth (0.53, 0.70 and 0.77). MARS was last in both analyses. For this reason TOPSIS was not used to choose among algorithms.
 
 ```{r}
-#| label: sfig-topsis-casos-o
+#| label: fig-s19
 #| fig-width: 7
 #| fig-height: 5
-#| fig-cap: "**Figure S18.** Multi-criteria ranking (TOPSIS, equal weights) of the algorithms of the imported-cases model in the primary scenario, with all the 2025 pseudo-absences in the external validation. Bars sorted by performance score (closeness to the ideal solution, 0–1)."
+#| fig-cap: "Multi-criteria ranking (TOPSIS, equal weights) of the algorithms of the imported-cases model in the primary scenario, with all the 2025 pseudo-absences in the external validation. Bars sorted by performance score (closeness to the ideal solution, 0–1)."
 g_topsis(tp_c_o)
 ```
 
 ```{r}
-#| label: sfig-topsis-casos-f
+#| label: fig-s20
 #| fig-width: 7
 #| fig-height: 5
-#| fig-cap: "**Figure S19.** As Figure S18, with the external pseudo-absences restricted to those at least 2 km from any 2023–2024 presence."
+#| fig-cap: "As @fig-s19, with the external pseudo-absences restricted to those at least 2 km from any 2023–2024 presence."
 g_topsis(tp_c_f)
 ```
 
 ```{r}
-#| label: tabla-topsis-casos
+#| label: tbl-s12
+#| tbl-cap: "TOPSIS of the imported-cases model with all the 2025 pseudo-absences: criteria (medians), closeness to the ideal solution (C) and rank with equal weights, and probability of ranking among the first three and first with random weights."
 knitr::kable(dplyr::transmute(tp_c_o$tabla, Algorithm = algoritmo, `External TSS` = tss_ext, `External AUC` = auc_ext,
                               `External pROC` = ratio_external, `|TSS CV - TSS ext|` = gap_abs, `Estimable pROC` = estimable,
-                              C = C, Rank = rango, `P(top 3)` = p_top3, `P(first)` = p_rango1), digits = 2,
-             caption = "Table S12. TOPSIS of the imported-cases model with all the 2025 pseudo-absences: criteria (medians), closeness to the ideal solution (C) and rank with equal weights, and probability of ranking among the first three and first with random weights.")
+                              C = C, Rank = rango, `P(top 3)` = p_top3, `P(first)` = p_rango1), digits = 2)
 ```
 
 ```{r}
-#| label: tabla-topsis-casos-f
+#| label: tbl-s13
+#| tbl-cap: "As the previous table, with the external pseudo-absences restricted to those at least 2 km from any 2023–2024 presence."
 knitr::kable(dplyr::transmute(tp_c_f$tabla, Algorithm = algoritmo, `External TSS` = tss_ext, `External AUC` = auc_ext,
                               `External pROC` = ratio_external, `|TSS CV - TSS ext|` = gap_abs, `Estimable pROC` = estimable,
-                              C = C, Rank = rango, `P(top 3)` = p_top3, `P(first)` = p_rango1), digits = 2,
-             caption = "Table S13. As the previous table, with the external pseudo-absences restricted to those at least 2 km from any 2023–2024 presence.")
+                              C = C, Rank = rango, `P(top 3)` = p_top3, `P(first)` = p_rango1), digits = 2)
 ```
 
-*Note.* In Tables S12 and S13 the criteria of each algorithm are the median of its two models in the scenario of no environmental filter, no circular predictors and 2 km buffer (spatial-block cross-validation): the model fitted without case weights and the model fitted with case weights. With two values the median is their mean. In Table S11 the external TSS is the value of the primary scenario only, that is, of the model without case weights, with the Youden threshold of that scenario. For this reason the filtered external TSS of Table S13 can differ from the corresponding column of Table S11 for the same algorithm.
+*Note.* In @tbl-s12 and @tbl-s13 the criteria of each algorithm are those of the model fitted without case weights in the scenario of no environmental filter, no circular predictors and 2 km buffer (spatial-block cross-validation), which is the primary scenario; the models fitted with case weights were not used. The external TSS of @tbl-s11 is that of the same model and threshold.
 
-### C.2.2 Taylor diagrams
+### C.2.2 Taylor diagrams {#sec-c22}
 
-Against the observed 2025 class with all the pseudo-absences, no algorithm approached the reference (correlations of 0.1–0.3), consistent with an external AUC of 0.74–0.75 (Figure S20). Against the consensus of the retained models (Figures S22 and S23) and against the observed class with the filtered pseudo-absences (Figure S21), XGBoost and LightGBM lie together among the algorithms closest to the reference (correlation of about 0.85–0.95); random forest has a standard deviation smaller than that of the reference and lies farther away, and MARS, naive Bayes and the decision tree are among the most distant. The consensus reference measures cell-by-cell agreement among the prediction maps, not accuracy, and favours tree-based models because it is built from them.
+The Taylor diagrams are descriptive and were not used to select the algorithms ([Section 2.7.4](#sec-274)). Against the observed 2025 class with all the pseudo-absences, no algorithm approached the reference (correlations of 0.1–0.3), consistent with an external AUC of 0.74–0.75 (@fig-s21). Against the consensus of the retained models (@fig-s23 and @fig-s24) and against the observed class with the filtered pseudo-absences (@fig-s22), XGBoost and LightGBM lie together among the algorithms closest to the reference (correlation of about 0.85–0.95); random forest has a standard deviation smaller than that of the reference and lies farther away, and MARS, naive Bayes and the decision tree are among the most distant. The consensus reference measures cell-by-cell agreement among the prediction maps, not accuracy, and favours tree-based models because it is built from them.
 
 ```{r}
-#| label: sfig-taylor-casos-obs-o
+#| label: fig-s21
 #| fig-width: 6.5
 #| fig-height: 6
-#| fig-cap: "**Figure S20.** Taylor diagram of the algorithms of the imported-cases model against the observed 2025 class (0/1), with all the 2025 pseudo-absences (primary scenario, Bayesian optimisation, stratified cross-validation, without case weights). Angle: correlation; radius: standard deviation normalised by the observed one; dashed lines: centred RMS difference; black diamond: reference. Closer to the diamond = better."
+#| fig-cap: "Taylor diagram of the algorithms of the imported-cases model against the observed 2025 class (0/1), with all the 2025 pseudo-absences (primary scenario, Bayesian optimisation, stratified cross-validation, without case weights). Angle: correlation; radius: standard deviation normalised by the observed one; dashed lines: centred RMS difference; black diamond: reference. Closer to the diamond = better."
 base_c_o <- pred_c |> dplyr::filter(version == "original", cv == "cv5", !stringr::str_detect(modelo, "wdb"), !is.na(pred))
 g_taylor(taylor_stats(base_c_o))
 ```
 
 ```{r}
-#| label: sfig-taylor-casos-obs-f
+#| label: fig-s22
 #| fig-width: 6.5
 #| fig-height: 6
-#| fig-cap: "**Figure S21.** As Figure S20, with the external pseudo-absences restricted to those at least 2 km from any 2023–2024 presence."
+#| fig-cap: "As @fig-s21, with the external pseudo-absences restricted to those at least 2 km from any 2023–2024 presence."
 base_c_f <- pred_c |> dplyr::filter(version == "filtrada", cv == "cv5", !stringr::str_detect(modelo, "wdb"), !is.na(pred))
 g_taylor(taylor_stats(base_c_f))
 ```
 
 ```{r}
-#| label: sfig-taylor-casos-cons-o
+#| label: fig-s23
 #| fig-width: 6.5
 #| fig-height: 6
-#| fig-cap: "**Figure S22.** Taylor diagram of the algorithms of the imported-cases model with a continuous reference: the consensus of the retained models (mean of random forest, LightGBM and XGBoost), with all the 2025 pseudo-absences. It measures cell-by-cell agreement among maps, not accuracy against observations."
+#| fig-cap: "Taylor diagram of the algorithms of the imported-cases model with a continuous reference: the consensus of the retained models (mean of random forest, LightGBM and XGBoost), with all the 2025 pseudo-absences. It measures cell-by-cell agreement among maps, not accuracy against observations."
 g_taylor(taylor_stats(taylor_ref_consenso(dplyr::select(base_c_o, modelo, id, pred),
                                           ref_models = c("Random Forest", "LightGBM", "XGBoost"))))
 ```
 
 ```{r}
-#| label: sfig-taylor-casos-cons-f
+#| label: fig-s24
 #| fig-width: 6.5
 #| fig-height: 6
-#| fig-cap: "**Figure S23.** As Figure S22, with the external pseudo-absences restricted to those at least 2 km from any 2023–2024 presence."
+#| fig-cap: "As @fig-s23, with the external pseudo-absences restricted to those at least 2 km from any 2023–2024 presence."
 g_taylor(taylor_stats(taylor_ref_consenso(dplyr::select(base_c_f, modelo, id, pred),
                                           ref_models = c("Random Forest", "LightGBM", "XGBoost"))))
 ```
 
-## C.3 Limitations specific to these results
+### C.2.3 Grid search versus Bayesian optimisation {#sec-c23}
+
+As a sensitivity analysis of the tuning approach, the four algorithms evaluated for this purpose (random forest, MARS, LightGBM and XGBoost) were also tuned by grid search in the primary scenario (no environmental filter, no circular predictors, 2 km buffer, spatial-block cross-validation) and compared with the Bayesian optimisation used in the main analysis, using the same 2025 external validation. The two approaches gave practically the same results: the differences in cross-validated and external TSS and AUC were at most 0.023 (TSS) and 0.018 (AUC) for any of the four algorithms. Unlike the *Ae. aegypti* model ([Section B.3.1](#sec-b31)), in which external TSS of LightGBM changed with the threshold, no algorithm of the imported-cases model was sensitive to the tuning approach. Bayesian optimisation was therefore kept as the main approach.
+
+## C.3 Limitations specific to these results {#sec-c3}
 
 (i) With all the 2025 pseudo-absences, 72% of them lay within 2 km of a 2023–2024 presence, a distance that is excluded by construction in the training data, so that validation was harder than the training task; the filtered validation applies the training rule and is a sensitivity analysis of the validation design, not a criterion for selecting models. (ii) The 2025 evaluation is temporal but not spatially independent of the training data. (iii) Precipitation (MexHiResClimDB, available only up to 2020) does not match the years of the cases. (iv) TOPSIS and the Taylor diagrams are descriptive summaries and were not used to rank the retained algorithms against each other.
 
-## C.4 Predictive maps of the retained algorithms and of the consensus
+## C.4 Predictive maps of the retained algorithms and of the consensus {#sec-c4}
 
 ```{r}
 #| label: ruta-mapas-dengue
@@ -821,20 +897,23 @@ g_taylor(taylor_stats(taylor_ref_consenso(dplyr::select(base_c_f, modelo, id, pr
 f_dengue3 <- file.path(dir_casos, "dengue_3modelos_2023_2024_scv5.tif")
 ```
 
-Figure S24 shows the map of the probability of imported dengue cases predicted by each of the three retained algorithms and the consensus (mean of the three) in the primary scenario. The Pearson correlation between the maps of the three algorithms ranged from `r rango_cor(f_dengue3)`.
+@fig-s25 shows the map of the probability of imported dengue cases predicted by each of the three retained algorithms and the consensus (mean of the three) in the primary scenario. The Pearson correlation between the maps of the three algorithms ranged from `r rango_cor(f_dengue3)`.
 
+::: {#fig-s25}
 ```{r}
 #| label: sfig-mapas-dengue
 #| eval: !expr knitr::is_html_output()
 mapa_grid(capas_algoritmos(f_dengue3))
 ```
 
-**Figure S24.** Predicted probability of confirmed imported dengue cases in the ZMCM by algorithm and consensus (mean of the three), in the primary scenario. Blue line: study area; white lines: boroughs of Mexico City. Interactive maps (HTML version; the basemap requires an internet connection).
+Predicted probability of confirmed imported dengue cases in the ZMCM by algorithm and consensus (mean of the three), in the primary scenario. Blue line: study area; white lines: boroughs of Mexico City. Interactive maps (HTML version; the basemap requires an internet connection).
+:::
 
-# Part D. Results of the risk map
+# Part D. Results of the risk map {#sec-part-d}
 
 All values in this part were computed on the cells of the ~500 m analysis grid. Risk levels are the five clusters of the k-means analysis (k = 5) of the probability of imported dengue cases and the probability of *Aedes aegypti* presence (Figure 5D of the main text). Both probabilities are the consensus (mean) of the random forest, LightGBM and XGBoost models.
 
+::: {#fig-s26}
 ```{r}
 #| label: sfig-mapa-riesgo
 #| eval: !expr knitr::is_html_output()
@@ -893,13 +972,14 @@ mapa_riesgo$width <- "100%"; mapa_riesgo$height <- "560px"
 mapa_riesgo
 ```
 
-**Figure S25.** Epidemiological risk map of dengue transmission in the ZMCM (five levels, from very low to very high). The table summarises the area and the population (2020 Census) of each level. Blue line: study area; white lines: boroughs of Mexico City. Interactive map (HTML version; the basemap requires an internet connection).
+Epidemiological risk map of dengue transmission in the ZMCM (five levels, from very low to very high). The table summarises the area and the population (2020 Census) of each level. Blue line: study area; white lines: boroughs of Mexico City. Interactive map (HTML version; the basemap requires an internet connection).
+:::
 
-## D.1 Spatial association between the probabilities and the risk levels
+## D.1 Spatial association between the probabilities and the risk levels {#sec-d1}
 
 ### Overlap between the probabilities
 
-: **Table S14.** Spatial overlap between the probability of *Ae. aegypti* presence and the probability of imported dengue cases, computed within each risk level (Schoener's *D* and Hellinger's *I*, `tidysdm::niche_overlap`). Overall: *D* = 0.30, *I* = 0.38.
+: Spatial overlap between the probability of *Ae. aegypti* presence and the probability of imported dengue cases, computed within each risk level (Schoener's *D* and Hellinger's *I*, `tidysdm::niche_overlap`). Overall: *D* = 0.30, *I* = 0.38. {#tbl-s14}
 
 | Risk level | Cells | *D* | *I* |
 |:--|--:|--:|--:|
@@ -913,7 +993,7 @@ mapa_riesgo
 
 ### Associations with sociodemographic indices
 
-: **Table S15.** Spearman's correlation (ρ, 95% CI) between the probabilities and the sociodemographic indices (n = 8,926 cells of ~500 m).
+: Spearman's correlation (ρ, 95% CI) between the probabilities and the sociodemographic indices (n = 8,926 cells of ~500 m). {#tbl-s15}
 
 | Index | Imported cases | *Ae. aegypti* |
 |:--|:--|:--|
@@ -924,7 +1004,7 @@ mapa_riesgo
 
 *Note.* Confidence intervals and *p* values are optimistic because of spatial autocorrelation; ρ is presented as a descriptive measure. The Environmental Quality index is inverted (a lower value means better environmental quality); the negative correlations therefore indicate a higher probability where environmental quality is higher. The probabilities were modelled with `ia`, `ice` and `im` as predictors, so part of these associations arises from the model structure.
 
-: **Table S16.** Median value of the sociodemographic indices by risk level (cells of ~500 m).
+: Median value of the sociodemographic indices by risk level (cells of ~500 m). {#tbl-s16}
 
 | Risk level | `ia` | `ice` | `im` | `irs` |
 |:--|--:|--:|--:|--:|
@@ -936,7 +1016,7 @@ mapa_riesgo
 
 *Note.* Accessibility is clearly higher in the Very High and High levels; marginalization is slightly lower (small difference); Social Lag shows no difference between levels.
 
-: **Table S18.** Spearman's correlation (ρ) between the indices and the probabilities within each risk level (cells of ~500 m).
+: Spearman's correlation (ρ) between the indices and the probabilities within each risk level (cells of ~500 m). {#tbl-s18}
 
 | Risk level (cells) | Index | Imported cases | *Ae. aegypti* |
 |:--|:--|--:|--:|
@@ -963,9 +1043,9 @@ mapa_riesgo
 
 *Note.* Within each level the range of the probabilities is short, so the correlations are weaker and more heterogeneous than the overall ones; the overall pattern mainly reflects differences between levels. In the Very High level `ia` and `im` give the same rounded values (0.37 and 0.05); the indices are not identical in those cells (727 and 726 distinct values; ρ between them = 0.75), so the match is due to rounding.
 
-## D.2 Imported cases and city blocks by risk level
+## D.2 Imported cases and city blocks by risk level {#sec-d2}
 
-: **Table S19.** Percentage of confirmed imported dengue cases located in each risk level, by year. Each column sums to 100.
+: Percentage of confirmed imported dengue cases located in each risk level, by year. Each column sums to 100. {#tbl-s19}
 
 | Risk level (% of the area) | 2023 | 2024 | 2025 |
 |:--|--:|--:|--:|
@@ -979,7 +1059,7 @@ mapa_riesgo
 
 *Note.* Cases from 2023–2024 were used to fit the models; cases from 2025 are independent of the fitting. The numbers of cases within the study area were 236, 503 and 60; six cases (1, 3 and 2 in 2023, 2024 and 2025) located at the border of the study area, 300 to 413 m from the nearest cell with a value, have no value in the risk map and were excluded from this table.
 
-: **Table S20.** City blocks (2020 Census) by risk level. Total: 159,590 blocks within the study area.
+: City blocks (2020 Census) by risk level. Total: 159,590 blocks within the study area. {#tbl-s20}
 
 | Risk level | Blocks | % |
 |:--|--:|--:|
@@ -993,129 +1073,12 @@ mapa_riesgo
 
 *Note.* Blocks were assigned to the level of the risk-map cell containing their centroid. Percentages may sum to 100.1 because of rounding.
 
-## D.3 Code to reproduce Figure 5 of the main text
+# Session information {#sec-session}
 
-The following code produces the four panels of Figure 5 of the main text (A: probability of dengue transmission; B: probability of *Ae. aegypti* presence; C: bivariate map; D: risk map). The probability and risk rasters are available in the R package `dengueriskcdmx` and in its Python version (Section 2.10.3). The code is shown but not run when this document is rendered; the panels are saved as JPEG files in the folder `Maps/`.
+Software versions used to render this document and to run the analyses in the R environment of this supplement.
 
 ```{r}
-#| label: codigo-figura5
-#| echo: true
-#| eval: false
-library(sf)
-library(terra)
-library(tidyterra)
-library(ggmapinset)
-
-# Step 0. load the raster layers and the boundaries of Mexico City ####
-dengue <- dengueriskcdmx::ae_raster(layer = "dengue")
-aedes  <- dengueriskcdmx::ae_raster(layer = "aedes")
-risk   <- dengueriskcdmx::ae_raster(layer = "risk") |>
-  dplyr::select(risk)
-cdmx <- rgeomex::extract_locality(cve_edo = "09", locality = "mexico")
-
-dir.create("Maps", showWarnings = FALSE)
-
-# helper: probability map (panels A and B) ####
-mapa_probabilidad <- function(r, escala_ubicacion) {
-  ggplot2::ggplot() +
-    tidyterra::geom_spatraster(data = r) +
-    tidyterra::scale_fill_whitebox_c(name = "Probability",
-                                     palette = "muted",
-                                     n.breaks = 12,
-                                     guide = ggplot2::guide_legend(reverse = TRUE)) +
-    ggplot2::geom_sf(data = cdmx, fill = NA, color = "white", lwd = 0.08) +
-    cowplot::theme_map() +
-    ggplot2::theme(strip.text = ggplot2::element_text(size = 8),
-                   legend.title = ggplot2::element_text(size = 8),
-                   legend.text = ggplot2::element_text(size = 8),
-                   legend.margin = ggplot2::margin(0, 0, 0, 0),
-                   legend.box.margin = ggplot2::margin(0, 0, 0, 0)) +
-    ggspatial::annotation_scale(style = "ticks", location = escala_ubicacion, width_hint = 0.15) +
-    ggspatial::annotation_north_arrow(location = "tr",
-                                      height = ggplot2::unit(0.7, "cm"),
-                                      width = ggplot2::unit(0.7, "cm"))
-}
-
-# helper: add the panel letter and save ####
-guardar_panel <- function(g, letra, archivo) {
-  panel <- cowplot::ggdraw() +
-    cowplot::draw_plot(g, 0, 0, scale = 1) +
-    cowplot::draw_label(letra, x = 0.2, y = 0.95, hjust = 0.5, vjust = 0.5)
-  ggplot2::ggsave(filename = archivo, plot = panel, dpi = 400)
-}
-
-# Panels A and B: probability of dengue transmission and of Ae. aegypti presence ####
-hs_dengue <- mapa_probabilidad(dengue, "bl")
-hs_aedes  <- mapa_probabilidad(aedes,  "br")
-guardar_panel(hs_dengue, "A", "Maps/Figura5a.jpg")
-guardar_panel(hs_aedes,  "B", "Maps/Figura5b.jpg")
-
-# Panel C: bivariate map ####
-# classes: quintiles of each probability (5 x 5)
-data <- c(dengue, aedes) |>
-  as.data.frame(xy = TRUE)
-data <- biscale::bi_class(.data = data, x = dengue, y = aedes,
-                          dim = 5, style = "quantile", keep_factors = TRUE) |>
-  dplyr::select(x, y, dengue, aedes, bi_class) |>
-  sf::st_as_sf(coords = c("x", "y"), crs = 4326) |>
-  terra::vect()
-data2 <- terra::rasterize(x = data, y = risk, c("bi_class")) |>
-  terra::as.polygons() |>
-  sf::st_as_sf()
-
-pal3 <- c("1-1" = "#4575B4", "2-1" = "#5687BE", "3-1" = "#659AC7", "4-1" = "#74ADD1", "5-1" = "#87BBD9",
-          "1-2" = "#99CAE1", "2-2" = "#ABD9E9", "3-2" = "#BDE2EE", "4-2" = "#CFEAF3", "5-2" = "#E0F3F8",
-          "1-3" = "#ECF7E5", "2-3" = "#F6FBD2", "3-3" = "#FFFFBF", "4-3" = "#FFF5AF", "5-3" = "#FFEAA0",
-          "1-4" = "#FEE090", "2-4" = "#FFCF80", "3-4" = "#FEBF70", "4-4" = "#FDAE61", "5-4" = "#FB9957",
-          "1-5" = "#F8844D", "2-5" = "#F46D43", "3-5" = "#EB5B39", "4-5" = "#E14730", "5-5" = "#D73027")
-
-map <- ggplot2::ggplot(data = data2) +
-  ggplot2::geom_sf(mapping = ggplot2::aes(fill = bi_class),
-                   color = "white", alpha = 1, size = 0.1, show.legend = FALSE) +
-  ggplot2::geom_sf(data = cdmx, fill = NA, alpha = 0, color = "black", lwd = 0.08) +
-  biscale::bi_scale_fill(pal = pal3, dim = 5) +
-  biscale::bi_theme() +
-  ggspatial::annotation_scale(style = "ticks", location = "br", width_hint = 0.15) +
-  ggspatial::annotation_north_arrow(location = "tr",
-                                    height = ggplot2::unit(0.7, "cm"),
-                                    width = ggplot2::unit(0.7, "cm"))
-bivariate_legend <- biscale::bi_legend(pal = pal3, dim = 5, pad_width = 1, pad_color = "white",
-                                       xlab = "epidemiological risk",   # x axis: dengue
-                                       ylab = "entomological risk",     # y axis: Ae. aegypti
-                                       size = 8)
-bivariate_maps <- cowplot::ggdraw() +
-  cowplot::draw_plot(map, -0.1, 0, scale = 1) +
-  cowplot::draw_plot(bivariate_legend, 0.30, 0.3, scale = 0.35)
-guardar_panel(bivariate_maps, "C", "Maps/Figura5c.jpg")
-
-# Panel D: risk map ####
-data <- risk |>
-  as.data.frame(xy = TRUE) |>
-  dplyr::mutate(risk = dplyr::case_when(risk == 1 ~ "Very High",
-                                        risk == 2 ~ "High",
-                                        risk == 3 ~ "Mid",
-                                        risk == 4 ~ "Low",
-                                        risk == 5 ~ "Very Low")) |>
-  sf::st_as_sf(coords = c("x", "y"), crs = 4326) |>
-  terra::vect()
-data <- terra::rasterize(x = data, y = risk, c("risk")) |>
-  terra::as.polygons() |>
-  sf::st_as_sf() |>
-  dplyr::mutate(risk = factor(risk,
-                              levels = c("Very High", "High", "Mid", "Low", "Very Low"),
-                              ordered = TRUE))
-pal_riesgo <- rev(c("#63C1A0", "#9CBB70", "#D5B540", "#E98C38", "#E01A59"))
-
-risk_map <- ggplot2::ggplot() +
-  ggplot2::theme_void() +
-  ggmapinset::geom_sf_inset(data = data, lwd = 0.001, ggplot2::aes(fill = risk)) +
-  ggplot2::geom_sf(data = cdmx, fill = NA, color = "white", lwd = 0.08) +
-  ggplot2::scale_fill_manual("", values = pal_riesgo) +
-  ggplot2::theme(legend.position = c(0.5, 0.075),
-                 plot.margin = ggplot2::unit(c(0, 0, 0, 0), "cm")) +
-  ggplot2::guides(fill = ggplot2::guide_legend(nrow = 1)) +
-  ggspatial::annotation_north_arrow(location = "tr",
-                                    height = ggplot2::unit(0.7, "cm"),
-                                    width = ggplot2::unit(0.7, "cm"))
-guardar_panel(risk_map, "D", "Maps/Figura5d.jpg")
+#| label: session-info
+#| echo: false
+sessionInfo()
 ```
