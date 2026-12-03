@@ -8,6 +8,39 @@
       "name": "Dzul Manzanilla, Felipe Antonio",
       "affiliation": "Centro de Investigación en Sistemas de Salud, Instituto Nacional de Salud Pública, Cuernavaca, Morelos, México",
       "orcid": "0000-0002-2085-9141"
+    },
+    {
+      "name": "Correa-Morales, Fabián",
+      "orcid": "0000-0002-6193-1242",
+      "affiliation": "Centro Nacional de Programas Preventivos y Control de Enfermedades, Ciudad de México, México"
+    },
+    {
+      "name": "Huerta, Heron",
+      "affiliation": "Instituto de Diagnóstico y Referencia Epidemiológicos Dr. Manuel Martínez Báez, Ciudad de México, México"
+    },
+    {
+      "name": "Mejía-Guevara, Dolores",
+      "affiliation": "Servicios de Salud Pública de la Ciudad de México, Ciudad de México, México"
+    },
+    {
+      "name": "Alarid Villa, Brenda",
+      "affiliation": "Servicios de Salud Pública de la Ciudad de México, Ciudad de México, México"
+    },
+    {
+      "name": "Corona-Pedraza, Rubén",
+      "affiliation": "Servicios de Salud Pública de la Ciudad de México, Ciudad de México, México"
+    },
+    {
+      "name": "Valdez Vázquez, Ricardo Rafael",
+      "affiliation": "Centro Nacional de Programas Preventivos y Control de Enfermedades, Ciudad de México, México"
+    },
+    {
+      "name": "Gómez-Dantés, Héctor",
+      "affiliation": "Centro de Investigación en Sistemas de Salud, Instituto Nacional de Salud Pública, Cuernavaca, Morelos, México"
+    },
+    {
+      "name": "Pando-Robles, Victoria",
+      "affiliation": "Centro de Investigación sobre Enfermedades Infecciosas, Instituto Nacional de Salud Pública, Cuernavaca, Morelos, México"
     }
   ],
   "license": "cc-by-4.0",
@@ -25,49 +58,6 @@
       "identifier": "https://github.com/fdzul/dengueriskcdmx",
       "relation": "isSupplementTo",
       "scheme": "url"
-    }
-  ],
-  "contributors": [
-    {
-      "name": "Correa-Morales, Fabián",
-      "type": "Other",
-      "orcid": "0000-0002-6193-1242",
-      "affiliation": "Centro Nacional de Programas Preventivos y Control de Enfermedades, Ciudad de México, México"
-    },
-    {
-      "name": "Huerta, Heron",
-      "type": "Other",
-      "affiliation": "Instituto de Diagnóstico y Referencia Epidemiológicos Dr. Manuel Martínez Báez, Ciudad de México, México"
-    },
-    {
-      "name": "Mejía-Guevara, Dolores",
-      "type": "Other",
-      "affiliation": "Servicios de Salud Pública de la Ciudad de México, Ciudad de México, México"
-    },
-    {
-      "name": "Alarid Villa, Brenda",
-      "type": "Other",
-      "affiliation": "Servicios de Salud Pública de la Ciudad de México, Ciudad de México, México"
-    },
-    {
-      "name": "Corona-Pedraza, Rubén",
-      "type": "Other",
-      "affiliation": "Servicios de Salud Pública de la Ciudad de México, Ciudad de México, México"
-    },
-    {
-      "name": "Valdez Vázquez, Ricardo Rafael",
-      "type": "Other",
-      "affiliation": "Centro Nacional de Programas Preventivos y Control de Enfermedades, Ciudad de México, México"
-    },
-    {
-      "name": "Gómez-Dantés, Héctor",
-      "type": "Other",
-      "affiliation": "Centro de Investigación en Sistemas de Salud, Instituto Nacional de Salud Pública, Cuernavaca, Morelos, México"
-    },
-    {
-      "name": "Pando-Robles, Victoria",
-      "type": "Other",
-      "affiliation": "Centro de Investigación sobre Enfermedades Infecciosas, Instituto Nacional de Salud Pública, Cuernavaca, Morelos, México"
     }
   ]
 }
