@@ -21,7 +21,8 @@ Extended methods and supplementary results for the manuscript *Risk Map of Dengu
 
 ## Related software
 
-R package [`dengueriskcdmx`](https://github.com/fdzul/dengueriskcdmx): *Ae. aegypti* data, probability rasters and risk map, and the code of the workflow.
+- R package [`dengueriskcdmx`](https://github.com/fdzul/dengueriskcdmx) ([DOI 10.5281/zenodo.24739599](https://doi.org/10.5281/zenodo.24739599)): *Ae. aegypti* data, probability rasters and risk map, and the code of the workflow.
+- Python package [`dengueriskcdmx`](https://github.com/fdzul/dengueriskcdmx-py) ([PyPI](https://pypi.org/project/dengueriskcdmx/); [DOI 10.5281/zenodo.24739601](https://doi.org/10.5281/zenodo.24739601)): Python version of the package.
 
 ## Data availability
 
