@@ -10,7 +10,7 @@ Extended methods and supplementary results for the manuscript *Risk Map of Dengu
 ## How to read it
 
 - **Read online (interactive):** <https://prismatic-kataifi-a74e82.netlify.app/supplementary_material.html>
-- **Download:** the archived release (zip) is available on Zenodo (DOI to be added). The file `supplementary_material.html` inside the zip is self-contained and opens in any web browser without an internet connection, except for the basemap of Figure S1. The PDF and Word versions are also included; the interactive maps (Figures S18, S25 and S26) are displayed only in the HTML version.
+- **Download:** the archived release (zip) is available on Zenodo ([DOI 10.5281/zenodo.24789632](https://doi.org/10.5281/zenodo.24789632)). The file `supplementary_material.html` inside the zip is self-contained and opens in any web browser without an internet connection, except for the basemap of Figure S1. The PDF and Word versions are also included; the interactive maps (Figures S18, S25 and S26) are displayed only in the HTML version.
 
 ## Files
 
@@ -30,7 +30,7 @@ Confirmed dengue case data are not distributed.
 
 ## How to cite
 
-See `CITATION.cff` (or the Zenodo record).
+See `CITATION.cff` or the Zenodo record: Dzul Manzanilla FA (2026). Supplementary material: Risk Map of Dengue Transmission in the Metropolitan Area of Mexico City (v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.24789632
 
 ## License
 
