@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this supplementary material, please cite it as below."
-title: "Supplementary material: Risk Map of Dengue Transmission in the Metropolitan Area of Mexico City"
+title: "Mapping the Potential Risk of Dengue Transmission in the Metropolitan Area of Mexico City"
 type: dataset
 version: 1.0.0
 date-released: "2026-12-03"
@@ -18,4 +18,4 @@ keywords:
   - species distribution modelling
   - machine learning
   - Mexico City
-abstract: "Extended methods and supplementary results (Ae. aegypti ovitrap model, imported dengue cases model, and integrated risk map) for the manuscript 'Risk Map of Dengue Transmission in the Metropolitan Area of Mexico City'. Rendered Quarto document (HTML). Confirmed dengue case data are not distributed."
+abstract: "Extended methods and supplementary results (Ae. aegypti ovitrap model, imported dengue cases model, and integrated risk map) for the manuscript 'Mapping the Potential Risk of Dengue Transmission in the Metropolitan Area of Mexico City'. Rendered Quarto document (HTML). Confirmed dengue case data are not distributed."

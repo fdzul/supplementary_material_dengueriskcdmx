@@ -1,6 +1,6 @@
-# Supplementary material: Risk Map of Dengue Transmission in the Metropolitan Area of Mexico City
+# Mapping the Potential Risk of Dengue Transmission in the Metropolitan Area of Mexico City
 
-Extended methods and supplementary results for the manuscript *Risk Map of Dengue Transmission in the Metropolitan Area of Mexico City*:
+Extended methods and supplementary results for the manuscript *Mapping the Potential Risk of Dengue Transmission in the Metropolitan Area of Mexico City*:
 
 - **Part A.** Extended methods.
 - **Part B.** Results of the *Aedes aegypti* (ovitrap) model.
@@ -30,7 +30,7 @@ Confirmed dengue case data are not distributed.
 
 ## How to cite
 
-See `CITATION.cff` or the Zenodo record: Dzul Manzanilla FA (2026). Supplementary material: Risk Map of Dengue Transmission in the Metropolitan Area of Mexico City (v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.24789632
+See `CITATION.cff` or the Zenodo record: Dzul Manzanilla FA (2026). Mapping the Potential Risk of Dengue Transmission in the Metropolitan Area of Mexico City (v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.24789632
 
 ## License
 
