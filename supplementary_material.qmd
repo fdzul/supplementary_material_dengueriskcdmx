@@ -1,6 +1,6 @@
 ---
 title: "Supplementary Material"
-subtitle: "Risk Map of Dengue Transmission in the Metropolitan Area of Mexico City"
+subtitle: "Mapping the Potential Risk of Dengue Transmission in the Metropolitan Area of Mexico City"
 author: "Felipe Antonio Dzul Manzanilla et al."
 lang: en
 format:
